@@ -1,26 +1,158 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafaf7;
+  --card: #fff;
+  --foreground: #17211f;
+  --muted-foreground: #66716d;
+  --primary: #0f766e;
+  --accent: #e4f4ee;
+  --border: #e5e9e4;
 }
-
+.dark {
+  --background: #080808;
+  --card: #151515;
+  --foreground: #f5f5f5;
+  --muted-foreground: #ababab;
+  --primary: #93c5fd;
+  --accent: #272727;
+  --border: #303030;
+}
 @theme inline {
   --color-background: var(--background);
+  --color-card: var(--card);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--card);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --font-sans: "Geist Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  h1 {
+    @apply text-[1.7rem] md:text-[2rem] leading-tight font-semibold tracking-tight;
+  }
+  .lucide {
+    stroke-width: 1.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button {
+      transition:
+        color 0.15s,
+        background-color 0.15s,
+        border-color 0.15s;
+    }
   }
 }
+.label {
+  @apply text-[11px] tracking-[.13em] uppercase font-semibold text-muted-foreground;
+}
+.mint {
+  @apply bg-accent text-primary;
+}
+.amber {
+  @apply bg-amber-100/70 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300;
+}
+.blue {
+  @apply bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-300;
+}
+.rose {
+  @apply bg-rose-50 text-rose-600 dark:bg-rose-400/10 dark:text-rose-300;
+}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .stack {
+    @apply grid min-w-0 gap-5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    @apply min-w-0 rounded-2xl border bg-card p-5 sm:p-6;
+  }
+  .row {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .sub {
+    @apply text-sm leading-relaxed text-muted-foreground;
+  }
+  .link {
+    @apply text-sm font-medium text-primary hover:underline;
+  }
+  .btn,
+  .secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-85;
+  }
+  .btn {
+    @apply bg-primary text-primary-foreground;
+  }
+  .secondary {
+    @apply border bg-card hover:bg-accent;
+  }
+  .pill {
+    @apply inline-flex rounded-md bg-accent px-2 py-1 text-xs font-medium text-primary;
+  }
+  .meter {
+    @apply h-1.5 overflow-hidden rounded-full bg-border;
+  }
+  .meter span {
+    @apply block h-full rounded-full bg-primary;
+  }
+  .lesson p {
+    @apply leading-7;
+  }
+  .lesson h2 {
+    @apply mt-3;
+  }
+  .lesson a {
+    @apply text-primary underline;
+  }
+}
+@layer base {
+  h2 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply font-semibold;
+  }
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    @apply max-w-full min-w-0 rounded-lg border bg-background px-3 py-2.5 text-base;
+  }
+  textarea {
+    @apply w-full;
+  }
+  summary {
+    cursor: pointer;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  a {
+    overflow-wrap: anywhere;
+  }
+}
+body:has(.focused) aside,
+body:has(.focused) header {
+  display: none;
+}
+body:has(.focused) > div:has(main) {
+  margin: 0;
 }
