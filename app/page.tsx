@@ -1,69 +1,241 @@
-import Image from "next/image";
+"use client";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  Clock3,
+  FolderKanban,
+  Map,
+  Layers,
+  SquarePen,
+} from "lucide-react";
+import { lessons, months, href } from "@/data/course";
+import { projects } from "@/data/projects";
+import { dateKey } from "@/lib/schedule";
+import { useProgress } from "@/components/learning/store";
+import { Meter } from "@/components/learning/shared";
+import { useSyncExternalStore } from "react";
 
-export default function Home() {
+function subscribe(fn: () => void) {
+  const id = setInterval(fn, 30000);
+  return () => clearInterval(id);
+}
+function today() {
+  return dateKey();
+}
+export default function Dashboard() {
+  const { p } = useProgress();
+  const day = useSyncExternalStore(subscribe, today, () => "");
+  const done = Object.keys(p.completed).length;
+  const next =
+    p.last && !p.completed[p.last]
+      ? lessons[p.last - 1]
+      : lessons.find((l) => l.status === "Published" && !p.completed[l.day]);
+  const due = Object.entries(p.reviews).filter(([, r]) => r.due <= day);
+  const index = p.projects.findIndex((v) => !v.done);
+  const current = projects[index];
+  const recent = Object.entries(p.notes)
+    .sort((a, b) => b[1].at.localeCompare(a[1].at))
+    .slice(0, 3);
+  const seconds = p.sessions[day] || 0;
+  const percent = Math.round((done / 120) * 100);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="stack">
+      <div className="row">
+        <h1>Your learning dashboard.</h1>
+        <span className="sub flex items-center gap-2">
+          <Clock3 size={16} />
+          {Math.floor(seconds / 60)} / {p.target} min today
+        </span>
+      </div>
+      <div className="panel grid items-center gap-6 lg:grid-cols-[1fr_2fr]">
+        <div className="flex items-center gap-4 lg:flex-col lg:border-r lg:pr-6">
+          <div
+            className="grid size-28 shrink-0 place-items-center rounded-full p-2"
+            style={{
+              background: `conic-gradient(var(--primary) ${percent}%,var(--border) 0)`,
+            }}
+          >
+            <div className="grid size-full place-items-center rounded-full bg-card text-3xl font-semibold">
+              {percent}%
+            </div>
+          </div>
+          <div>
+            <h2 className="label">Course progress</h2>
+            <p className="mt-1 font-medium">{done} of 120 lessons</p>
+          </div>
+        </div>
+        {next ? (
+          <div className="grid justify-items-start gap-3">
+            <div className="flex items-center gap-2">
+              <span className="pill">Day {next.day}</span>
+              <span className="sub">
+                {next.minutes} min · {next.difficulty}
+              </span>
+            </div>
+            <h2 className="text-2xl">{next.title}</h2>
+            <p className="sub">
+              {next.task}.{" "}
+              {done === 0 &&
+                "Start here, then mark the lesson complete to schedule your first review."}
+            </p>
+            <Link className="btn" href={href(next.day)}>
+              {p.last || done ? "Continue learning" : "Start learning"}{" "}
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        ) : (
+          <div>
+            <h2>Week one complete</h2>
+            <p className="sub">
+              You’ve completed all published lessons. Day 8 onward has
+              self-study tasks on the roadmap.
+            </p>
+            <Link className="link" href={href(8)}>
+              Explore Day 8 →
+            </Link>
+          </div>
+        )}
+      </div>
+      {due.length > 0 && (
+        <Link href="/review" className="panel row">
+          <h2 className="flex items-center gap-2">
+            <Layers />
+            {due.length} {due.length === 1 ? "question" : "questions"} due
+          </h2>
+          <span className="link">Review now →</span>
+        </Link>
+      )}
+      <section className="panel stack">
+        <div className="row">
+          <h2 className="flex items-center gap-2">
+            <Map size={20} />
+            Learning roadmap
+          </h2>
+          <Link className="link" href="/roadmap">
+            All 120 days →
+          </Link>
+        </div>
+        {months.map((name, i) => {
+          const n = lessons.filter(
+            (l) => l.month === i + 1 && p.completed[l.day],
+          ).length;
+          return (
+            <Link
+              key={name}
+              className="grid items-center gap-2 hover:text-primary sm:grid-cols-[auto_1fr_23%_auto] sm:gap-4"
+              href={"/roadmap#month-" + (i + 1)}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              <span className="pill w-fit">Month {i + 1}</span>
+              <span className="font-medium">{name}</span>
+              <Meter n={n} total={30} />
+              <span className="sub">{n} / 30</span>
+            </Link>
+          );
+        })}
+      </section>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="panel stack">
+          <h2>Learning activity</h2>
+          <div className="grid grid-flow-col grid-rows-7 gap-1">
+            {day &&
+              Array.from({ length: 119 }, (_, i) => {
+                const key = dateKey(new Date(day + "T12:00:00"), i - 118),
+                  s = p.sessions[key] || 0;
+                return (
+                  <span
+                    key={key}
+                    role="img"
+                    aria-label={key + " · " + s + " seconds"}
+                    title={key + " · " + s + " seconds"}
+                    className="h-3 rounded-xs"
+                    style={{
+                      background: s ? "var(--primary)" : "var(--border)",
+                      opacity: s ? Math.min(1, 0.35 + s / (p.target * 60)) : 1,
+                    }}
+                  />
+                );
+              })}
+          </div>
+          <p className="sub">
+            Last 17 weeks · {Object.keys(p.sessions).length} active days
+            overall. Stronger color means more time spent studying.
           </p>
+          {!!Object.keys(p.sessions).length && (
+            <details>
+              <summary className="link">Daily study time</summary>
+              <ol className="max-h-48 overflow-auto pt-2">
+                {Object.entries(p.sessions)
+                  .sort(([a], [b]) => b.localeCompare(a))
+                  .map(([date, time]) => (
+                    <li className="row sub" key={date}>
+                      <time>{date}</time>
+                      <span>
+                        {Math.floor(time / 60)} min {time % 60} sec
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            </details>
+          )}
+        </section>
+        <section className="panel stack">
+          <h2 className="flex items-center gap-2">
+            <FolderKanban size={20} />
+            Project milestone
+          </h2>
+          {current ? (
+            <>
+              <span className="label">
+                Project {index + 1} · Day {current.day}
+              </span>
+              <h3>{current.title}</h3>
+              <p className="sub">
+                {p.projects[index].checks.filter(Boolean).length} of{" "}
+                {current.tasks.length} requirements met
+              </p>
+            </>
+          ) : (
+            <p>All six projects complete</p>
+          )}
+          <Link className="link" href="/projects">
+            View projects →
+          </Link>
+        </section>
+      </div>
+      <section className="panel stack">
+        <div className="row">
+          <h2 className="flex items-center gap-2">
+            <SquarePen size={18} />
+            Recent notes
+          </h2>
+          <Link href="/notes" className="link">
+            View all →
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        {recent.length ? (
+          recent.map(([id, n]) => (
+            <Link className="truncate" key={id} href={href(+id)}>
+              Day {id} · {n.text}
+            </Link>
+          ))
+        ) : (
+          <p className="sub">Save a note in any lesson to see it here.</p>
+        )}
+        <h3 className="flex items-center gap-2">
+          <BookOpen size={17} />
+          Bookmarks
+        </h3>
+        {p.saved.length ? (
+          p.saved.slice(0, 4).map((n) => (
+            <Link key={n} className="link" href={href(n)}>
+              Day {n} · {lessons[n - 1].title}
+            </Link>
+          ))
+        ) : (
+          <p className="sub">Bookmark a topic to return to it later.</p>
+        )}
+      </section>
     </div>
   );
 }

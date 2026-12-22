@@ -1,0 +1,42 @@
+import { notFound } from "next/navigation";
+import { lessons } from "@/data/course";
+import { Reader } from "@/components/learning/reader";
+import One from "@/content/lessons/1.mdx";
+import Two from "@/content/lessons/2.mdx";
+import Three from "@/content/lessons/3.mdx";
+import Four from "@/content/lessons/4.mdx";
+import Five from "@/content/lessons/5.mdx";
+import Six from "@/content/lessons/6.mdx";
+import Seven from "@/content/lessons/7.mdx";
+const bodies = [One, Two, Three, Four, Five, Six, Seven];
+export function generateStaticParams() {
+  return lessons.map(({ slug }) => ({ slug }));
+}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const lesson = lessons.find((l) => l.slug === slug);
+  if (!lesson) notFound();
+  return {
+    title: "Day " + lesson.day + " · " + lesson.title,
+    description: lesson.task,
+  };
+}
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const lesson = lessons.find((l) => l.slug === slug);
+  if (!lesson) notFound();
+  const Body = bodies[lesson.day - 1];
+  return (
+    <Reader key={slug} lesson={lesson}>
+      {Body && <Body />}
+    </Reader>
+  );
+}

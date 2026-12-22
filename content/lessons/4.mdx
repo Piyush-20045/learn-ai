@@ -1,0 +1,9 @@
+## Learn one parameter
+
+Imagine a team with no model budget. Its first prediction is always the most frequent training label. The only thing this model learns is which label wins. Counter tallies each label, and most_common returns pairs of labels and counts. The two indexes select the first pair and then its label.
+
+## Separate fitting from use
+
+Training estimates parameters from examples. Inference uses the fitted parameters. A language model has many parameters, but the distinction still matters. Adding examples to a chat changes the request context without automatically retraining the model.
+
+Here the predictor ignores the ticket text. That is deliberate. If your future model cannot beat this simple baseline on relevant measures, inspect the examples and errors before adding complexity.

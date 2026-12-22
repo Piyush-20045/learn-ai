@@ -1,0 +1,9 @@
+## Turn examples into a dataset
+
+A list keeps examples in order. A dictionary gives each field a name. In our ticket dataset, **id** identifies a case, **text** is the input, and **expected** is a human label. Keeping the ID stable lets you compare the same case across model versions.
+
+## Cross a boundary
+
+An API typically exchanges text or bytes. JSON describes objects, arrays and simple values in text. Python’s **json.dumps** serializes this list into a string. **json.loads** parses it back. The loop visits each restored ticket and looks up fields by key.
+
+Try printing the payload before parsing it. You should recognize the same data with JSON quoting. If a user sends two different tickets with the same ID, a later report could overwrite one result. Detect duplicates before scoring.

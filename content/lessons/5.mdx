@@ -1,0 +1,9 @@
+## Count the mistakes that matter
+
+Each pair below contains the correct label followed by the prediction. Accuracy divides the number of matches by the number of tickets. Python adds True as one and False as zero in this sum.
+
+For billing, a false positive sends an unrelated request to the billing queue. A false negative leaves a genuine billing request somewhere else. The second pair is a false positive and the fourth is a false negative.
+
+## Pick a metric for the decision
+
+Precision asks how many predicted billing tickets really belong there. Recall asks how many real billing tickets you caught. A small billing team might prioritize precision. If missing an urgent request is expensive, watch recall too. Keep evaluation cases apart from examples used to design the router.

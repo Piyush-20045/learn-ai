@@ -1,0 +1,11 @@
+## Rebuild before reading
+
+Close your earlier files. On paper, sketch how a raw message becomes a prediction and how that prediction becomes a score. Name the fields you would keep out of the model input. Then try implementing it in a blank file before comparing with the example.
+
+## Learn from a miss
+
+The list comprehension loops over input and expected label pairs. It keeps only pairs where the router disagrees. The phrase “money back” means the same thing as “refund” here, but the rule cannot infer that relationship. Add a regression test before editing the condition.
+
+## Teach it back
+
+Explain to a teammate which behavior came from rules, which came from data and which cases are still uncertain. Try “I do not need a refund”. A keyword rule misses the negation. Record this limitation for the model comparison in week three.

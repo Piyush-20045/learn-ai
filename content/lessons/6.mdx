@@ -1,0 +1,9 @@
+## A prompt has a size
+
+A tokenizer converts text into units a model can process. A token might represent a word, part of a word or punctuation. Two different models may count the same ticket differently. For this exercise the counts are already measured, so no tokenizer package is required.
+
+## Spend the window deliberately
+
+Imagine a shared 1,024-token context window. Instructions and history consume 720 tokens. Reserving 200 for a reply leaves 104 for the new question, assuming formatting overhead is already included. That is a constraint you can check before calling a model.
+
+An oversized conversation needs a policy. Preserve the current request and required instructions. Drop old complete turns first. If even the newest request cannot fit, ask for a shorter input. Silently removing the last sentence could erase the actual question.
