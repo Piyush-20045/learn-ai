@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI/120 — 120 Days of AI
 
-## Getting Started
+A browser-local learning workspace for applied AI development. Open / to start.
+No account, server database, model key or paid services are needed.
 
-First, run the development server:
+## Run and verify
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use Node.js 24, pnpm 10 and Python 3 for the lesson exercises and tests.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Run `pnpm install --frozen-lockfile` then `pnpm dev` and open http://localhost:3000.
+- Run `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` and `pnpm build`.
+- Start a production build with `pnpm start`. On Vercel use the Next.js preset and the committed pnpm lockfile. No environment variables are needed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Study path
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Days 1–30 cover Python, baselines, tokens, prompting and two model-backed applications.
+2. Days 31–60 cover local inference, embeddings, pgvector and grounded document answers.
+3. Days 61–90 cover tools, state, MCP and an approval workflow.
+4. Days 91–120 cover evaluation, privacy, operations, a capstone and interview preparation.
 
-## Learn More
+Days 1–7 are published with local MDX and Python exercises. Run the snippets on your own machine. The remaining days are self-study outlines with tasks, acceptance checks and reading links. They cannot yet be marked complete. Later project work may require separate software such as Ollama or PostgreSQL. Use synthetic data.
 
-To learn more about Next.js, take a look at the following resources:
+The optional start date annotates the roadmap. No lesson is date locked. Weekly labs include teach-back questions. Complete a published lesson to schedule both recall cards for the next local calendar day. Good follows days 1, 3, 7, 14 and 30 then monthly. Easy advances two stages. Hard steps back one and Again resets. Both repeat tomorrow. Mastery begins at stage four.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Implementation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- App Router pages use the shared layout in components/layout. The lesson route renders trusted MDX through a Server Component and passes it to an interactive reader.
+- data/course.ts contains the ordered syllabus and reference links. data/labs.ts contains runnable examples, exercises and questions. data/projects.ts defines the six milestones.
+- lib/progress.ts validates storage and backups. components/learning/store.ts reads the browser snapshot after hydration. Session time counts visible lesson time and pauses after five inactive minutes. Data stays in this browser profile. Export from Settings before switching devices. Notes may contain private text, so protect the exported JSON.
+- To publish more days, add MDX and lab entries, register them in the lesson route, extend publication and schema bounds, and test old backups. Preserve IDs or migrate existing data before changing the order of lessons, questions or checklist items.
+- tests/course.test.mjs verifies ordering, weekly alignment, review dates and the outputs of the seven examples. Run under multiple TZ values to check date boundaries.

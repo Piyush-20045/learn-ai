@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { lessons } from "../data/course.ts";
+import { labs } from "../data/labs.ts";
+import { nextReview, dateKey } from "../lib/schedule.ts";
+
+test("120 ordered days with unique routes and a weekly lab", () => {
+  assert.equal(lessons.length, 120);
+  assert.equal(new Set(lessons.map((l) => l.slug)).size, 120);
+  for (const l of lessons) {
+    assert.ok(l.check && l.task && l.title);
+    assert.equal(Boolean(l.review), l.day % 7 === 0);
+    assert.equal(new URL(l.url).protocol, "https:");
+    assert.equal(l.title.startsWith("Week "), l.day % 7 === 0);
+    assert.equal(l.status === "Published", !!labs[l.day - 1]);
+  }
+});
+test("first month intervals use local days", () => {
+  const start = new Date(2026, 2, 7, 23, 59);
+  assert.equal(dateKey(start, 1), "2026-03-08");
+  let step = 0,
+    last = 1;
+  for (const n of [3, 7, 14, 30]) {
+    const r = nextReview(step, "Good", new Date(2026, 2, 7 + last, 23, 59));
+    assert.equal(r.due, dateKey(start, n));
+    last = n;
+    step = r.step;
+  }
+  assert.equal(
+    nextReview(4, "Again", new Date(2026, 11, 31)).due,
+    "2027-01-01",
+  );
+  assert.equal(nextReview(2, "Easy").step, 4);
+  assert.equal(nextReview(2, "Hard").step, 1);
+});
+test("all seven Python examples run", () => {
+  const expected = [
+    "billing",
+    "pay now",
+    "1 billing\n2 access",
+    "billing",
+    "0.5 1",
+    "104",
+    "[('money back', 'billing')]",
+  ];
+  assert.deepEqual(
+    labs.map((l) =>
+      execFileSync("python3", ["-c", l.code], { encoding: "utf8" }).trim(),
+    ),
+    expected,
+  );
+});
