@@ -12,25 +12,19 @@ import {
 import { lessons, months, href } from "@/data/course";
 import { projects } from "@/data/projects";
 import { dateKey } from "@/lib/schedule";
-import { useProgress } from "@/components/learning/store";
+import { useProgress, update } from "@/components/learning/store";
 import { Meter } from "@/components/learning/shared";
-import { useSyncExternalStore } from "react";
-
-function subscribe(fn: () => void) {
-  const id = setInterval(fn, 30000);
-  return () => clearInterval(id);
-}
-function today() {
-  return dateKey();
-}
+import { useToday, weak } from "@/components/learning/revision";
 export default function Dashboard() {
-  const { p } = useProgress();
-  const day = useSyncExternalStore(subscribe, today, () => "");
+  const { p } = useProgress(),
+    day = useToday();
+  const available = lessons.filter(
+    (l) => l.status === "Published" && (!p.skipPython || l.day > 7),
+  );
+  const pending = available.filter((l) => !p.completed[l.day]);
+  const next = pending.find((l) => l.day === p.last) ?? pending[0];
   const done = Object.keys(p.completed).length;
-  const next =
-    p.last && !p.completed[p.last]
-      ? lessons[p.last - 1]
-      : lessons.find((l) => l.status === "Published" && !p.completed[l.day]);
+  const needsPractice = Object.values(p.reviews).filter(weak).length;
   const due = Object.entries(p.reviews).filter(([, r]) => r.due <= day);
   const index = p.projects.findIndex((v) => !v.done);
   const current = projects[index];
@@ -65,45 +59,65 @@ export default function Dashboard() {
             <p className="mt-1 font-medium">{done} of 120 lessons</p>
           </div>
         </div>
-        {next ? (
-          <div className="grid justify-items-start gap-3">
-            <div className="flex items-center gap-2">
-              <span className="pill">Day {next.day}</span>
-              <span className="sub">
-                {next.minutes} min · {next.difficulty}
-              </span>
+        <div className="grid gap-3">
+          {next ? (
+            <div className="grid justify-items-start gap-3">
+              <div className="flex items-center gap-2">
+                <span className="pill">Day {next.day}</span>
+                <span className="sub">
+                  {next.minutes} min · {next.difficulty}
+                </span>
+              </div>
+              <h2 className="text-2xl">{next.title}</h2>
+              <p className="sub">
+                {next.task}.{" "}
+                {done === 0 &&
+                  "Start here, then mark the lesson complete to schedule your first review."}
+              </p>
+              <Link className="btn" href={href(next.day)}>
+                {p.last || done ? "Continue learning" : "Start learning"}{" "}
+                <ArrowRight size={16} />
+              </Link>
             </div>
-            <h2 className="text-2xl">{next.title}</h2>
-            <p className="sub">
-              {next.task}.{" "}
-              {done === 0 &&
-                "Start here, then mark the lesson complete to schedule your first review."}
-            </p>
-            <Link className="btn" href={href(next.day)}>
-              {p.last || done ? "Continue learning" : "Start learning"}{" "}
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        ) : (
-          <div>
-            <h2>Week one complete</h2>
-            <p className="sub">
-              You’ve completed all published lessons. Day 8 onward has
-              self-study tasks on the roadmap.
-            </p>
-            <Link className="link" href={href(8)}>
-              Explore Day 8 →
-            </Link>
-          </div>
-        )}
+          ) : (
+            <div>
+              <h2>Ready for prompting</h2>
+              <p className="sub">
+                You’ve finished the published lessons on your path. Day 15
+                onward has self-study tasks on the roadmap.
+              </p>
+              <Link className="link" href={href(15)}>
+                Explore Day 15 →
+              </Link>
+            </div>
+          )}
+          {Object.keys(p.completed).filter((n) => +n <= 7).length < 7 && (
+            <button
+              className="link justify-self-start text-left"
+              onClick={() =>
+                update((d) => {
+                  d.skipPython = !d.skipPython;
+                  delete d.last;
+                })
+              }
+            >
+              {p.skipPython
+                ? "Include Python in my learning path"
+                : "Already comfortable with Python? Skip to Day 8"}
+            </button>
+          )}
+        </div>
       </div>
-      {due.length > 0 && (
+      {(due.length > 0 || needsPractice > 0) && (
         <Link href="/review" className="panel row">
           <h2 className="flex items-center gap-2">
             <Layers />
             {due.length} {due.length === 1 ? "question" : "questions"} due
           </h2>
-          <span className="link">Review now →</span>
+          <span className="link">
+            {needsPractice > 0 && needsPractice + " need practice · "}Open
+            revision →
+          </span>
         </Link>
       )}
       <section className="panel stack">
@@ -198,7 +212,7 @@ export default function Dashboard() {
           ) : (
             <p>All six projects complete</p>
           )}
-          <Link className="link" href="/projects">
+          <Link className="link" href="/roadmap?projects=1">
             View projects →
           </Link>
         </section>
@@ -209,7 +223,7 @@ export default function Dashboard() {
             <SquarePen size={18} />
             Recent notes
           </h2>
-          <Link href="/notes" className="link">
+          <Link href="/roadmap?notes=1" className="link">
             View all →
           </Link>
         </div>
