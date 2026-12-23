@@ -1,9 +1,9 @@
-## A prompt has a size
+## Turn a failure into a test
 
-A tokenizer converts text into units a model can process. A token might represent a word, part of a word or punctuation. Two different models may count the same ticket differently. For this exercise the counts are already measured, so no tokenizer package is required.
+A keyword matcher sends “refundable” to billing because the substring “refund” appears inside it. Agree on the desired behavior first. In this exercise only the separate word should match. Create a failing case for the old rule, change the rule, then rerun all cases.
 
-## Spend the window deliberately
+## What the runner does
 
-Imagine a shared 1,024-token context window. Instructions and history consume 720 tokens. Reserving 200 for a reply leaves 104 for the new question, assuming formatting overhead is already included. That is a constraint you can check before calling a model.
+A TestCase groups checks. The loader finds methods starting with **test**. Each **assertEqual** compares an actual result with an expected value. The runner reports failures and exits unsuccessfully when a check fails. This lets a build system detect a regression automatically.
 
-An oversized conversation needs a policy. Preserve the current request and required instructions. Drop old complete turns first. If even the newest request cannot fit, ask for a shorter input. Silently removing the last sentence could erase the actual question.
+Splitting on whitespace fixes one false positive but misses “refund!” with punctuation. Keep punctuation as a separate test so the next change has a clear goal.

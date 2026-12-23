@@ -7,3 +7,7 @@ A list keeps examples in order. A dictionary gives each field a name. In our tic
 An API typically exchanges text or bytes. JSON describes objects, arrays and simple values in text. Python’s **json.dumps** serializes this list into a string. **json.loads** parses it back. The loop visits each restored ticket and looks up fields by key.
 
 Try printing the payload before parsing it. You should recognize the same data with JSON quoting. If a user sends two different tickets with the same ID, a later report could overwrite one result. Detect duplicates before scoring.
+
+## Catch a duplicate
+
+A set keeps each distinct value once. If three tickets have IDs 1, 2 and 2, the set contains two IDs. Build the original list with `ids = [row["id"] for row in restored]` and compare the counts. Report duplicate records before deciding which copy is authoritative.

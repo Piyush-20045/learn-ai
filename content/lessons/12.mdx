@@ -1,0 +1,9 @@
+## One decision at a time
+
+Given “Your refund takes”, a decoder produces one score per possible next token. These raw scores are logits. Softmax turns them into probabilities. Greedy decoding picks the largest score. Sampling draws according to the probabilities. Append the chosen token to the context and repeat until a stop condition is met.
+
+## Change the distribution
+
+For a positive temperature, divide scores by temperature before softmax. Lower temperatures concentrate probability on the highest scores. Higher temperatures make alternatives more competitive. Use an explicit maximum for greedy selection to avoid dividing by zero.
+
+Imagine the policy says ten days but the highest score favors five. Making the distribution sharper reinforces that mistake. In a support system, check the claim against a current policy before displaying it.

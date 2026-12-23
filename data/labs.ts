@@ -1,8 +1,6 @@
 export const labs = [
   {
-    code: `ticket = "Please refund my order"
-label = "billing" if "refund" in ticket.lower() else "unknown"
-print(label)`,
+    code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
     exercise:
       "Change the input to “Money back please”. Add a second phrase to the rule and test both inputs plus “Hello”.",
     stretch:
@@ -10,21 +8,17 @@ print(label)`,
     verify: "Both refund phrases print billing. Hello prints unknown.",
     questions: [
       [
-        "Did this program learn from data?",
-        "No. A person supplied the condition. A trained classifier estimates a decision rule from labeled examples.",
+        "What type is needs_billing?",
+        "A Boolean. The substring check produces True or False.",
       ],
       [
-        "Explain why a fluent reply cannot authorize a refund.",
-        "Generation predicts plausible text. Only a trusted policy check against actual order data can establish eligibility.",
+        "Why does an empty search phrase match every ticket?",
+        "The empty string occurs at every boundary. Reject blank rules before routing.",
       ],
     ],
   },
   {
-    code: `def normalize(text):
-    return " ".join(text.lower().split())
-
-assert normalize("  RESET   Password ") == "reset password"
-print(normalize("  Pay   NOW "))`,
+    code: 'def normalize(text):\n    return " ".join(text.lower().split())\n\nassert normalize("  RESET   Password ") == "reset password"\nprint(normalize("  Pay   NOW "))',
     exercise:
       "Write route(text) using normalize. Return access for reset password and unknown for blank text.",
     stretch:
@@ -43,16 +37,7 @@ print(normalize("  Pay   NOW "))`,
     ],
   },
   {
-    code: `import json
-tickets = [
-    {"id": 1, "text": "refund", "expected": "billing"},
-    {"id": 2, "text": "login", "expected": "access"}
-]
-payload = json.dumps(tickets)
-restored = json.loads(payload)
-assert restored == tickets
-for row in restored:
-    print(row["id"], row["expected"])`,
+    code: 'import json\ntickets = [\n    {"id": 1, "text": "refund", "expected": "billing"},\n    {"id": 2, "text": "login", "expected": "access"}\n]\npayload = json.dumps(tickets)\nrestored = json.loads(payload)\nassert restored == tickets\nfor row in restored:\n    print(row["id"], row["expected"])',
     exercise:
       "Add an unknown example with id 3. Collect the IDs into a list and compare its length to the length of set(ids).",
     stretch:
@@ -71,14 +56,83 @@ for row in restored:
     ],
   },
   {
-    code: `from collections import Counter
-train = ["billing", "access", "billing"]
-fitted = Counter(train).most_common(1)[0][0]
-
-def predict(text):
-    return fitted
-
-print(predict("login failed"))`,
+    code: 'import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / "tickets.jsonl"\n    path.write_text(\'{"id": 4}\\n{"id": 9}\\n\', encoding="utf-8")\n    with path.open(encoding="utf-8") as source:\n        for number, line in enumerate(source, 1):\n            row = json.loads(line)\n            print(number, row["id"])',
+    exercise:
+      "Insert an empty line between records. Skip blank lines and count parsed rows separately.",
+    stretch:
+      "Add a text field to each row, normalize it with yesterday’s data structure and retain the original ID.",
+    verify:
+      "The starter prints 1 4 then 2 9. After the change the second record appears on line 3 and the count is 2.",
+    questions: [
+      [
+        "Why iterate over the file?",
+        "Only the current line and working state need to fit in memory.",
+      ],
+      [
+        "Why record both ID and line number?",
+        "An ID follows a ticket across exports. A line number locates the exact row in this export.",
+      ],
+    ],
+  },
+  {
+    code: 'import json\nrows = [\'{"text":"login"}\', \'{\', \'null\', \'{"text":42}\']\nfor n, raw in enumerate(rows, 1):\n    try:\n        row = json.loads(raw)\n    except json.JSONDecodeError:\n        print(n, "syntax")\n        continue\n    text = row.get("text") if isinstance(row, dict) else None\n    print(n, "ok" if isinstance(text, str) and text.strip() else "field")',
+    exercise:
+      "Add an empty object, a spaces-only string and one valid refund. Count each reason.",
+    stretch:
+      "Process Day 4’s file as a stream and collect only rejected line numbers and reasons.",
+    verify:
+      "Starter statuses are ok, syntax, field, field. With the additions expect two valid rows, one syntax failure and four field failures.",
+    questions: [
+      [
+        "Why check isinstance before strip?",
+        "A number may be present but has no string methods.",
+      ],
+      [
+        "What does continue protect here?",
+        "A failed parse skips all remaining processing for that row, avoiding accidental reuse of an earlier row.",
+      ],
+    ],
+  },
+  {
+    code: 'import unittest\n\ndef route(text):\n    return "billing" if "refund" in text.lower().split() else "unknown"\n\nclass TestRoute(unittest.TestCase):\n    def test_word(self):\n        self.assertEqual(route("REFUND please"), "billing")\n\n    def test_partial(self):\n        self.assertEqual(route("refundable"), "unknown")\n\nif __name__ == "__main__":\n    unittest.main()',
+    exercise:
+      "Remove split and observe the failing partial-word test. Restore it and add a test for refund! before fixing punctuation.",
+    stretch:
+      "Use subTest for a table of examples including tabs, blank input and punctuation. Document which punctuation is supported.",
+    verify:
+      "Starter reports two tests and OK on stderr. Restore green results with three passing tests after handling the exclamation mark.",
+    questions: [
+      [
+        "Why see the test fail first?",
+        "It shows the test detects the defect you intended to fix.",
+      ],
+      [
+        "What does a passing suite prove?",
+        "The tested examples met their expectations in this run. New language patterns can still fail.",
+      ],
+    ],
+  },
+  {
+    code: 'def route(text):\n    clean = " ".join(text.lower().split())\n    if "refund" in clean:\n        return "billing"\n    return "unknown"\n\ncases = [("REFUND", "billing"), ("money back", "billing"),\n         ("hello", "unknown")]\nmisses = [(x, y) for x, y in cases if route(x) != y]\nprint(misses)',
+    exercise:
+      "Create a clean environment with python3 -m venv .venv (Windows: py -m venv .venv). Run the script with .venv/bin/python or .venv\\Scripts\\python.exe. Parse five JSON lines with Day 5 validation. Add money back and password reset rules. Keep invalid rows out of scoring.",
+    stretch:
+      "Compare against a majority baseline fitted on separate examples. Document the cost of conflicting requests.",
+    verify:
+      "The starter misses money back. After your change expect [] on the original examples. Check five fresh lines with texts RESET password, money back, hello, blank and one broken JSON record. Expect access, billing, unknown and two rejections. Test a new paraphrase and explain its result.",
+    questions: [
+      [
+        "Why keep the original failure after fixing it?",
+        "It becomes a regression test. Later changes should preserve behavior you deliberately added.",
+      ],
+      [
+        "Does a perfect result prove generalization?",
+        "No. These examples shaped the rules. Score a separate untouched sample to estimate behavior on new tickets.",
+      ],
+    ],
+  },
+  {
+    code: 'from collections import Counter\ntrain = ["billing", "access", "billing"]\nfitted = Counter(train).most_common(1)[0][0]\n\ndef predict(text):\n    return fitted\n\nprint(predict("login failed"))',
     exercise:
       "Add two access examples to train and fit again. Then change only the string passed to predict.",
     stretch:
@@ -97,15 +151,11 @@ print(predict("login failed"))`,
     ],
   },
   {
-    code: `pairs = [("billing","billing"), ("access","billing"),
-         ("access","access"), ("billing","unknown")]
-correct = sum(actual == guess for actual, guess in pairs)
-fp = sum(a != "billing" and g == "billing" for a, g in pairs)
-print(correct / len(pairs), fp)`,
+    code: 'pairs = [("billing","billing"), ("access","billing"),\n         ("access","access"), ("billing","unknown")]\ncorrect = sum(actual == guess for actual, guess in pairs)\nfp = sum(a != "billing" and g == "billing" for a, g in pairs)\nprint(correct / len(pairs), fp)',
     exercise:
-      "Count false negatives for billing. Fix only the access ticket sent to billing and run both versions.",
+      "Count false negatives for billing and compute precision and recall. Fix only the access ticket sent to billing and run both versions.",
     stretch:
-      "Compute billing precision and recall, handling the case where no billing labels are predicted.",
+      "Compare accuracy with the Day 8 majority predictor and explain the error cost.",
     verify:
       "Initially accuracy is 0.5 with one false positive and one false negative. The fix raises accuracy to 0.75 and removes the false positive.",
     questions: [
@@ -120,12 +170,7 @@ print(correct / len(pairs), fp)`,
     ],
   },
   {
-    code: `def remaining(limit, instructions, history, reply):
-    return limit - instructions - history - reply
-
-budget = remaining(1024, 120, 600, 200)
-print(budget)
-assert budget >= 0`,
+    code: "def remaining(limit, instructions, history, reply):\n    return limit - instructions - history - reply\n\nbudget = remaining(1024, 120, 600, 200)\nprint(budget)\nassert budget >= 0",
     exercise:
       "Add a 130-token question. If it exceeds budget, remove a 60-token old turn and recompute. Never trim the instructions.",
     stretch:
@@ -144,30 +189,78 @@ assert budget >= 0`,
     ],
   },
   {
-    code: `def route(text):
-    clean = " ".join(text.lower().split())
-    if "refund" in clean:
-        return "billing"
-    return "unknown"
-
-cases = [("REFUND", "billing"), ("money back", "billing"),
-         ("hello", "unknown")]
-misses = [(x, y) for x, y in cases if route(x) != y]
-print(misses)`,
+    code: "from math import exp, sqrt\nquery = [1, 0]\nkeys = [[1, 0], [0, 1], [99, 0]]\nvalues = [10, 2, 500]\nposition = 1\nscores = [sum(a*b for a,b in zip(query,k))/sqrt(len(query))\n          for k in keys[:position+1]]\nparts = [exp(s-max(scores)) for s in scores]\nweights = [x/sum(parts) for x in parts]\nprint(round(sum(w*v for w,v in zip(weights,values)), 2))",
     exercise:
-      "Rebuild the router without looking. Add money back and password reset rules. Test a paraphrase, whitespace and a genuinely unrelated message.",
+      "Predict the effect of changing 500 to 5000. Then set the query to [0, 0] and explain the output.",
     stretch:
-      "Compare against a majority baseline fitted on separate examples. Document the cost of conflicting requests.",
+      "Replace scalar values with pairs. Compute each output coordinate and assert the weights sum to one within a small tolerance.",
     verify:
-      "The starter misses money back. The revised version prints [] on the original cases and passes at least three new assertions.",
+      "The starter prints 7.36. Changing the future value makes no difference. A zero query gives equal weights and prints 6.0.",
     questions: [
       [
-        "Why keep the original failure after fixing it?",
-        "It becomes a regression test. Later changes should preserve behavior you deliberately added.",
+        "Why exclude future keys before softmax?",
+        "Otherwise future positions affect the denominator even if you later zero their contributions.",
       ],
       [
-        "Does a perfect result prove generalization?",
-        "No. These examples shaped the rules. Score a separate untouched sample to estimate behavior on new tickets.",
+        "What do keys and values contribute?",
+        "Keys participate in scoring. Values supply the content combined with those scores.",
+      ],
+    ],
+  },
+  {
+    code: 'from math import exp\nlogits = {"five": 3, "ten": 2, "two": 1}\nfor t in (0.5, 2):\n    weights = {k: exp((s-max(logits.values()))/t)\n               for k,s in logits.items()}\n    print(t, round(weights["five"]/sum(weights.values()), 3))',
+    exercise:
+      "Switch the top two logits. Add a greedy branch for zero and compare its answer to a policy stating ten days.",
+    stretch:
+      "Simulate 1,000 draws with random.Random(42).choices and compare empirical frequencies with the computed distribution.",
+    verify:
+      "Initially five has probabilities 0.867 and 0.506 after rounding. Swapping scores makes ten the greedy choice.",
+    questions: [
+      [
+        "Why subtract the maximum?",
+        "It keeps exponents bounded and cancels from numerator and denominator.",
+      ],
+      [
+        "Does temperature measure factual confidence?",
+        "No. It reshapes the next-token distribution without adding evidence.",
+      ],
+    ],
+  },
+  {
+    code: 'import json\nrequest = {"model":"demo", "stream":False,\n           "messages":[{"role":"user","content":"Refund please"}]}\nbody = json.dumps(request).encode("utf-8")\nassert json.loads(body) == request\n\ndef parse(status, raw):\n    if status != 200:\n        raise ValueError(f"HTTP {status}")\n    data = json.loads(raw)\n    msg = data.get("message") if isinstance(data, dict) else None\n    if not isinstance(msg, dict) or not isinstance(msg.get("content"), str):\n        raise ValueError("missing content")\n    return msg["content"]\n\nprint(parse(200, b\'{"message":{"content":"billing"}}\'))',
+    exercise:
+      "Write tests using 503 with an empty body, 200 with {} and 200 with malformed JSON. Inspect the error for each.",
+    stretch:
+      "Reject blank content and check the label against billing, access and unknown separately from transport parsing.",
+    verify:
+      "The starter prints billing. Expect HTTP 503, missing content and JSONDecodeError respectively. Confirm a valid but wrong label reaches your scoring layer.",
+    questions: [
+      [
+        "Why check status before JSON?",
+        "An error response might contain plain text. Parsing it first can hide the useful status.",
+      ],
+      [
+        "What does a fixture prove?",
+        "It verifies behavior on recorded inputs. It cannot establish live availability or model accuracy.",
+      ],
+    ],
+  },
+  {
+    code: 'import json, os\nfrom urllib.request import Request, urlopen\nmodel = os.getenv("OLLAMA_MODEL")\npayload = {"model":model, "stream":False, "think":False,\n           "format":{"type":"object","properties":{"label":{"type":"string",\n               "enum":["billing","access"]}},"required":["label"],\n               "additionalProperties":False},\n           "options":{"temperature":0,"num_predict":64,"num_ctx":2048}, "messages":[\n    {"role":"user","content":"Classify the ticket. Allowed labels are billing and access. Return only JSON. Example: invoice missing -> billing. Password reset -> access. Classify: I need a refund on order 42."}]}\nif model:\n    req = Request("http://127.0.0.1:11434/api/chat",\n                  data=json.dumps(payload).encode(),\n                  headers={"Content-Type":"application/json"})\n    with urlopen(req, timeout=120) as response:\n        data = json.load(response)\nelse:\n    data = {"message":{"content":json.dumps({"label":"billing"})}}\nresult = json.loads(data["message"]["content"])\nlabel = result["label"]\nif label not in ("billing", "access"):\n    raise ValueError(f"Unexpected label: {label!r}")\nprint("live" if model else "replay", label, label == "billing")',
+    exercise:
+      "Reuse Day 13’s parser. Add fixtures for login, refund and an ambiguous ticket. Separate recorded answers from expected labels and score the batch.",
+    stretch:
+      "Time two local requests with perf_counter if available. Otherwise simulate a timeout and a missing message with unittest.mock.",
+    verify:
+      "Offline output is replay billing True. With two correct replies and one incorrect reply your score should be 2/3. Report observed live output separately.",
+    questions: [
+      [
+        "Where is inference performed in replay mode?",
+        "Nowhere. The script reads a fixed object, so the score tests the harness only.",
+      ],
+      [
+        "Why compare cold and warm requests?",
+        "Loading weights can dominate the first request. A warm measurement alone can hide startup delays.",
       ],
     ],
   },

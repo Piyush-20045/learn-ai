@@ -1,11 +1,13 @@
-## Start with a decision
+## Run your first support script
 
-A support inbox gets “Please refund my order.” Your first job is to choose a queue. Your second might be to draft a reply. Those are different problems. Routing needs a small set of labels. Drafting needs new text.
+Install [Python 3](https://www.python.org/downloads/). Create a folder for this course. In a text editor save the example as **router.py** inside it. Open a terminal in the same folder. Run **python3 router.py** on macOS or Linux, or **py router.py** on Windows. If the file cannot be found, check the folder and the file extension.
 
-**Artificial intelligence** is the broad field of making systems perform tasks such as reasoning or language understanding. **Machine learning** fits patterns from examples. **Deep learning** uses neural networks with multiple layers to learn representations. A **generative** model can produce new content, including a draft email. These categories overlap.
+## Follow one decision
 
-## Build the smallest comparison
+A support team wants refund requests in its billing queue. A variable gives a value a name. The first line binds **ticket** to a string. The **in** operator checks for a substring and produces a Boolean, either True or False. The condition selects one of two labels. **print** displays that label.
 
-Start with a rule you can inspect. The example stores a message in a variable, converts it to lowercase and checks whether it contains a phrase. The program has no training step. Later you’ll compare a language model against this baseline on the same requests.
+Before running, predict what happens with “REFUND”. Python compares the exact characters. Calling **lower()** returns a lowercase copy, so the original request remains available for display.
 
-Install Python 3 from [python.org](https://www.python.org/downloads/) if needed. Save the example as **router.py** in a text editor. Open a terminal in that folder and run **python3 router.py** or **py router.py** on Windows. You should see **billing**. No API key is needed.
+## Where rules fail
+
+“I do not want a refund” contains the keyword. Our rule can suggest a queue but cannot infer the customer's intent reliably. Keep examples like this for comparison when you introduce models.

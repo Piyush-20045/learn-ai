@@ -1,9 +1,9 @@
-## Learn one parameter
+## Read one record at a time
 
-Imagine a team with no model budget. Its first prediction is always the most frequent training label. The only thing this model learns is which label wins. Counter tallies each label, and most_common returns pairs of labels and counts. The two indexes select the first pair and then its label.
+A support export can be much larger than memory. JSON Lines puts one complete JSON value on each line. A file iterator supplies the next line when the loop asks for it. Parse each line and discard it after processing. Collecting every parsed row in a list would lose this benefit.
 
-## Separate fitting from use
+## Keep a way back to the source
 
-Training estimates parameters from examples. Inference uses the fitted parameters. A language model has many parameters, but the distinction still matters. Adding examples to a chat changes the request context without automatically retraining the model.
+The example writes two synthetic tickets in a temporary folder that Python removes afterward. A **with** block closes the file even when an exception occurs. UTF-8 keeps accented names readable across machines. **enumerate** starts at one here so a colleague can locate the same line in an editor.
 
-Here the predictor ignores the ticket text. That is deliberate. If your future model cannot beat this simple baseline on relevant measures, inspect the examples and errors before adding complexity.
+An ordinary JSON array can span several lines. Check the format before parsing. A single unusually large line still consumes memory.

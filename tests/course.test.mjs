@@ -16,12 +16,12 @@ test("120 ordered days with unique routes and a weekly lab", () => {
     assert.equal(l.status === "Published", !!labs[l.day - 1]);
   }
 });
-test("first month intervals use local days", () => {
+test("two months of intervals use local days", () => {
   const start = new Date(2026, 2, 7, 23, 59);
   assert.equal(dateKey(start, 1), "2026-03-08");
   let step = 0,
     last = 1;
-  for (const n of [3, 7, 14, 30]) {
+  for (const n of [3, 7, 14, 30, 60]) {
     const r = nextReview(step, "Good", new Date(2026, 2, 7 + last, 23, 59));
     assert.equal(r.due, dateKey(start, n));
     last = n;
@@ -34,19 +34,29 @@ test("first month intervals use local days", () => {
   assert.equal(nextReview(2, "Easy").step, 4);
   assert.equal(nextReview(2, "Hard").step, 1);
 });
-test("all seven Python examples run", () => {
+test("all fourteen Python examples run", () => {
   const expected = [
     "billing",
     "pay now",
     "1 billing\n2 access",
+    "1 4\n2 9",
+    "1 ok\n2 syntax\n3 field\n4 field",
+    "",
+    "[('money back', 'billing')]",
     "billing",
     "0.5 1",
     "104",
-    "[('money back', 'billing')]",
+    "7.36",
+    "0.5 0.867\n2 0.506",
+    "billing",
+    "replay billing True",
   ];
   assert.deepEqual(
     labs.map((l) =>
-      execFileSync("python3", ["-c", l.code], { encoding: "utf8" }).trim(),
+      execFileSync("python3", ["-c", l.code], {
+        encoding: "utf8",
+        env: { ...process.env, OLLAMA_MODEL: "" },
+      }).trim(),
     ),
     expected,
   );

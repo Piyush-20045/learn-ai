@@ -8,7 +8,29 @@ import Four from "@/content/lessons/4.mdx";
 import Five from "@/content/lessons/5.mdx";
 import Six from "@/content/lessons/6.mdx";
 import Seven from "@/content/lessons/7.mdx";
-const bodies = [One, Two, Three, Four, Five, Six, Seven];
+import Day8 from "@/content/lessons/8.mdx";
+import Day9 from "@/content/lessons/9.mdx";
+import Day10 from "@/content/lessons/10.mdx";
+import Day11 from "@/content/lessons/11.mdx";
+import Day12 from "@/content/lessons/12.mdx";
+import Day13 from "@/content/lessons/13.mdx";
+import Day14 from "@/content/lessons/14.mdx";
+const bodies = [
+  One,
+  Two,
+  Three,
+  Four,
+  Five,
+  Six,
+  Seven,
+  Day8,
+  Day9,
+  Day10,
+  Day11,
+  Day12,
+  Day13,
+  Day14,
+];
 export function generateStaticParams() {
   return lessons.map(({ slug }) => ({ slug }));
 }

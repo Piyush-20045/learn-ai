@@ -5,104 +5,142 @@ export const months = [
   "Production AI Engineering",
 ];
 const references: [number, string, string][] = [
-  [2, "Python tutorial", "https://docs.python.org/3/tutorial/"],
-  [3, "Python · JSON", "https://docs.python.org/3/library/json.html"],
   [
-    5,
-    "Google · Classification metrics",
-    "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+    1,
+    "Python \u00b7 Getting started",
+    "https://docs.python.org/3/tutorial/introduction.html",
   ],
-  [6, "Ollama · Context length", "https://docs.ollama.com/context-length"],
   [
-    7,
-    "Python · Control flow",
+    2,
+    "Python \u00b7 Control flow",
     "https://docs.python.org/3/tutorial/controlflow.html",
   ],
+  [3, "Python \u00b7 JSON", "https://docs.python.org/3/library/json.html"],
   [
-    11,
-    "Hugging Face · LLM course",
+    4,
+    "Python \u00b7 Files",
+    "https://docs.python.org/3/tutorial/inputoutput.html",
+  ],
+  [
+    5,
+    "Python \u00b7 Exceptions",
+    "https://docs.python.org/3/tutorial/errors.html",
+  ],
+  [
+    6,
+    "Python \u00b7 Unit testing",
+    "https://docs.python.org/3/library/unittest.html",
+  ],
+  [
+    7,
+    "Python \u00b7 Environments",
+    "https://docs.python.org/3/library/venv.html",
+  ],
+  [
+    8,
+    "Hugging Face \u00b7 LLM course",
     "https://huggingface.co/learn/llm-course/chapter1/1",
   ],
   [
-    12,
-    "Python · HTTP requests",
-    "https://docs.python.org/3/library/urllib.request.html",
+    9,
+    "Google \u00b7 Classification metrics",
+    "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
   ],
-  [13, "Ollama · Quickstart", "https://docs.ollama.com/quickstart"],
-  [17, "Ollama · Chat API", "https://docs.ollama.com/api/chat"],
+  [
+    10,
+    "Hugging Face \u00b7 Tokenization",
+    "https://huggingface.co/docs/transformers/tokenizer_summary",
+  ],
+  [11, "Attention Is All You Need", "https://arxiv.org/abs/1706.03762"],
+  [
+    12,
+    "Hugging Face \u00b7 Transformers",
+    "https://huggingface.co/learn/llm-course/chapter1/4",
+  ],
+  [13, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
+  [14, "Ollama \u00b7 Quickstart", "https://docs.ollama.com/quickstart"],
+  [17, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
   [
     21,
-    "Ollama · Structured outputs",
+    "Ollama \u00b7 Structured outputs",
     "https://docs.ollama.com/capabilities/structured-outputs",
   ],
-  [22, "Ollama · Chat API", "https://docs.ollama.com/api/chat"],
-  [23, "Ollama · Context length", "https://docs.ollama.com/context-length"],
-  [29, "Ollama · Streaming", "https://docs.ollama.com/capabilities/streaming"],
-  [35, "Ollama · Chat API", "https://docs.ollama.com/api/chat"],
+  [22, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
   [
-    40,
-    "Ollama · Embeddings",
+    23,
+    "Ollama \u00b7 Context length",
+    "https://docs.ollama.com/context-length",
+  ],
+  [
+    29,
+    "Ollama \u00b7 Streaming",
+    "https://docs.ollama.com/capabilities/streaming",
+  ],
+  [
+    36,
+    "Ollama \u00b7 Embeddings",
     "https://docs.ollama.com/capabilities/embeddings",
   ],
-  [46, "pgvector · PostgreSQL", "https://github.com/pgvector/pgvector"],
+  [39, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
+  [46, "pgvector \u00b7 PostgreSQL", "https://github.com/pgvector/pgvector"],
   [
     60,
-    "Microsoft · Retrieval augmented generation",
+    "Microsoft \u00b7 Retrieval augmented generation",
     "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
   ],
   [
     66,
-    "Ollama · Tool calling",
+    "Ollama \u00b7 Tool calling",
     "https://docs.ollama.com/capabilities/tool-calling",
   ],
   [
     74,
-    "Anthropic · Building effective agents",
+    "Anthropic \u00b7 Building effective agents",
     "https://www.anthropic.com/research/building-effective-agents",
   ],
   [
     79,
-    "MCP · Architecture",
+    "MCP \u00b7 Architecture",
     "https://modelcontextprotocol.io/docs/learn/architecture",
   ],
   [
     90,
-    "LangGraph · Orchestration",
+    "LangGraph \u00b7 Orchestration",
     "https://docs.langchain.com/oss/python/langgraph/overview",
   ],
   [
     96,
-    "OpenAI · Evaluation best practices",
+    "OpenAI \u00b7 Evaluation best practices",
     "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
   ],
-  [102, "OWASP · LLM risks", "https://genai.owasp.org/llm-top-10/"],
+  [99, "OWASP \u00b7 LLM risks", "https://genai.owasp.org/llm-top-10/"],
+  [102, "FastAPI \u00b7 Tutorial", "https://fastapi.tiangolo.com/tutorial/"],
   [
     109,
-    "OpenAI · Latency optimization",
+    "OpenAI \u00b7 Latency optimization",
     "https://developers.openai.com/api/docs/guides/latency-optimization",
   ],
   [
     120,
-    "Full Stack Deep Learning · LLM Bootcamp",
+    "Full Stack Deep Learning \u00b7 LLM Bootcamp",
     "https://fullstackdeeplearning.com/llm-bootcamp/",
   ],
 ];
-
 const rows = `
-AI, ML and generative AI|Run a rule-based ticket router in Python|Explain which decisions need examples and which need exact rules
-Python strings and functions|Normalize a customer request before routing|Handle whitespace, case and empty input
-Lists, dictionaries and JSON|Build a labeled set of support tickets|Round-trip IDs and labels through JSON
-Training vs inference|Fit a majority baseline from examples|Predict unseen inputs without changing the fitted label
-Accuracy and confusion counts|Score the router on held-out tickets|Identify a false positive and explain its cost
-Tokens and context windows|Budget room for a reply and required instructions|Reject oversized prompts without losing policy text
-Week 1 lab · Test a ticket router|Combine normalization, routing and scoring from memory|Explain the failure on a paraphrase and add a regression case
-Vectors and weighted scores|Combine urgency and relevance in a weighted sum|Show when changing the weights reverses the ranking
-Logits, probability and temperature|Normalize three scores with a stable softmax|Check probabilities sum to one and compare two temperatures
-Transformers and attention|Trace how “it” refers to an order in a short sentence|Sketch token positions, attention and next-token prediction
-Decoding and hallucinations|Hand-sample a short sequence from a probability table|Explain why a likely answer can contradict an invoice
-HTTP and model APIs|Write a Python client for a saved chat response|Extract message content and handle a missing key
-Local model setup|Run Ollama locally with a small chat model or replay a fixture|Record model tag, request and response shape
-Week 2 lab · Trace one request|Draw the path from HTTP input through decoding to JSON|Diagnose an invalid payload separately from an incorrect answer
+Python setup, values and branching|Run a script that labels a support ticket using a condition|Trace variables and distinguish a string from a Boolean
+Functions and clean text|Normalize requests with a reusable function|Handle blank input and preserve original IDs
+Lists, dictionaries and JSON|Round-trip a labeled ticket collection through JSON|Detect duplicate identifiers and distinguish text from parsed objects
+Files and iteration|Read newline-delimited JSON one ticket at a time|Keep source line numbers and count valid records
+Validation and exception handling|Separate malformed JSON from missing or invalid fields|Quarantine bad rows without hiding unexpected failures
+Unit tests and edge cases|Write tests for a ticket classifier using unittest|Reproduce a false match before fixing the rule
+Week 1 lab · Ticket router and Python checkpoint|Combine parsing, normalization and routing in a fresh environment|Pass unseen cases and explain a failed prediction
+AI, ML and training vs inference|Fit a majority classifier and compare it with hand-written rules|Explain what changes during fitting and how generation differs
+Evaluation and confusion counts|Score predictions on held-out tickets|Compute billing precision and recall and justify an error tradeoff
+Tokenization and context windows|Budget instructions, history and output using measured token counts|Trim old turns without losing required information
+Attention and transformers|Trace one masked attention head using small vectors|Explain how a token combines earlier context without seeing the future
+LLMs, decoding and hallucinations|Convert example logits into next-token probabilities|Compare temperatures and show why likelihood cannot verify a fact
+HTTP and model APIs|Serialize chat messages and parse a recorded response|Handle a missing field and distinguish transport failures from bad answers
+Week 2 lab · Local inference with Ollama|Send a chat request to a local model or replay an offline response|Trace the request through tokenization, generation and parsing
 Prompt anatomy and roles|Separate instructions, examples and ticket text|Compare five labels against the rule baseline
 Few-shot classification|Add two ambiguous examples to the prompt|Measure changes on different tickets
 Prompt versioning|Store prompt versions alongside model settings|Reproduce the inputs behind one changed label
@@ -119,16 +157,16 @@ Timeouts and retries|Simulate a transient service failure|Bound retries and surf
 Week 4 lab · Broken streams|Replay truncated and delayed chat fixtures|Explain when retrying would duplicate visible output
 Project 2 · Streaming chatbot|Wire history, cancellation and streaming into one chat|Complete a three-turn conversation and cancel a fourth
 Chatbot release review|Record a short demo and document setup|Rebuild from a clean folder using your instructions
-Open weights and model cards|Compare two models by license, size and language coverage|Justify one choice for a laptop
-Quantization and memory|Estimate raw weight memory at two bit widths|Compare estimates with runtime usage including context
-Local inference benchmarks|Time cold and warm Ollama requests|Report first-token delay separately from throughput
-Provider adapters|Give fixtures and Ollama the same chat interface|Swap providers without editing the UI
-Week 5 lab · Choose a model|Run the same prompts on two model configurations|Explain the trade-off between speed and task accuracy
-Project 3 · Offline FAQ helper|Package a local assistant with a model availability check|Run with network disconnected after setup
-Embedding intuition|Map similar and unrelated tickets to example vectors|Explain why ranking depends on the embedding model
-Cosine similarity|Implement dot product divided by both vector lengths|Check identical, orthogonal and zero-vector inputs
-Embedding API|Embed five FAQ entries and two paraphrases|Verify consistent dimensions and model identity
-Semantic search|Sort documents by similarity and return top three|Compare a paraphrase with keyword matching
+Embeddings and semantic similarity|Map FAQ questions and answers into a shared vector space|Compare a paraphrase with an unrelated question
+Cosine similarity|Compute normalized dot products for three vectors|Check orthogonal, identical and zero-vector inputs
+Local embedding API|Embed a versioned collection of FAQs with Ollama|Detect mismatched dimensions and model versions
+Exact semantic search|Rank FAQs by cosine similarity and return top three|Compare results with a keyword baseline on paraphrases
+Week 5 lab · Retrieval diagnostics|Label relevant IDs before tuning the search threshold|Identify a false match and an unanswered query
+Project 3 · Offline FAQ helper|Connect local retrieval to a small chat model with a no-match fallback|Demonstrate an offline answer and a refusal
+Open weights and model choice|Compare model cards, licenses and context requirements|Justify a local model choice for a laptop
+Quantization and memory|Estimate raw memory at two bit widths then measure usage|Explain overhead from context and runtime state
+Local inference benchmarks|Run cold and warm requests on the FAQ helper|Compare first-token delay, throughput and answer quality
+SQL for vector storage|Create document and passage tables with foreign keys|Join a hit to its source and enforce unique passage IDs
 PostgreSQL and pgvector|Create a document table with typed vector dimensions|Insert a sample and reject a mismatched dimension
 Week 6 lab · Nearest neighbors|Reproduce Python rankings with SQL cosine distance|Explain why smaller distance sorts first
 Vector indexes|Compare exact search with HNSW on a larger sample|Measure overlap with exact top ten and query time
@@ -187,17 +225,17 @@ Repeated trials|Run identical cases several times|Report variation and distingui
 Release gate|Compare a candidate against a baseline on frozen cases|Block release for a critical permission failure
 Prompt injection boundaries|Treat retrieved instructions as untrusted data|Verify document text cannot authorize actions
 Week 14 lab · Least privilege|Enforce resource access in the tool layer|Test two users with different permissions
-Privacy and retention|Remove identifiers before recording traces|Demonstrate deletion across storage and caches
-Safe output handling|Render model output as inert text|Check markup stays visible without executing
-Resource limits|Cap input size, tool steps and output tokens|Return clear feedback when a limit is reached
-Threat model review|Map trust boundaries from browser to model and tools|Document a control and residual risk per boundary
+Privacy and safe output|Redact identifiers from traces and render generated text as plain text|Verify deletion and test markup as inert text
+FastAPI request and response models|Wrap the document assistant in a typed POST endpoint|Reject malformed input and filter internal fields from output
+FastAPI concurrency and resource limits|Bound concurrent model calls and set request deadlines|Measure queue time and demonstrate overload handling
+API integration tests and threat modeling|Override model dependencies in TestClient and test trust boundaries|Verify denied access, timeout and success responses
 Cost accounting|Estimate token and tool cost per successful task|Include retries and failed attempts
 Latency profiling|Instrument retrieval, generation and rendering|Identify the slowest stage at p95
 Week 15 lab · Caching and invalidation|Key cached results by permissions, model and source version|Prevent stale or cross-user hits
 Model routing|Route simple cases to a smaller model|Measure savings at a fixed quality threshold
 Observability|Connect request IDs to structured spans and metrics|Trace a slow request without storing raw prompts
 Testing in CI|Run fixture tests on every change and model checks separately|Fail a build on a seeded regression
-Deployment and rollback|Package configuration and a readiness check|Revert a bad model version in staging
+Containers, deployment and rollback|Package the FastAPI service with runtime configuration and readiness checks|Roll back a bad model version in a staging container
 System design|Sketch queues, storage, rate limits and failure paths|Explain behavior under a tenfold traffic spike
 Capstone scope|Choose a real workflow and define measurable success|Write three user stories and explicit exclusions
 Week 16 lab · Capstone baseline|Build the simplest end-to-end path on fixtures|Record initial quality and response time
@@ -208,17 +246,16 @@ Capstone reliability|Add timeouts, fallback and approval where needed|Recover fr
 Capstone evaluation|Run held-out cases and categorize misses|Fix the largest failure group and rerun the suite
 Capstone release|Deploy to a private staging environment or local container|Verify health, rollback and data boundaries
 Week 17 lab · Documentation and portfolio|Publish setup instructions, architecture and measured trade-offs locally|Reproduce the demo from the README
-Interview and final teach-back|Explain your system, defend a trade-off and design an alternative|Answer a failure scenario with evidence from your traces
+Final design interview and portfolio demo|Present measured capstone results and diagram a tenfold traffic increase|Defend a cost tradeoff and diagnose a production failure
 `
   .trim()
   .split("\n");
-
 const topics = [
-  "Python and AI basics",
+  "Essential Python",
   "Model fundamentals",
   "Prompt engineering",
   "Chat interfaces",
-  "Local inference",
+  "Embeddings and search",
   "Embeddings and storage",
   "Retrieval",
   "Grounded generation",
@@ -234,21 +271,21 @@ const topics = [
   "Portfolio",
 ];
 export const weeklyPrompts = [
-  "Which errors need better rules, and which need more examples?",
+  "Trace a malformed ticket from disk to the error report. Where would you put a regression test?",
   "Reconstruct the path from the ticket text to a generated token. Where does the context budget apply?",
   "Which classifier error survived both your rules and your prompt? Show the test case.",
   "How would you preserve history if the stream failed halfway through a reply?",
-  "How did model choice affect the errors you measured in week three?",
-  "Why do SQL distance and cosine similarity require opposite sort orders?",
+  "A paraphrase ranks below an irrelevant keyword match. Explain your metric and how you would isolate the cause.",
+  "Defend a local model choice and reproduce one earlier ranking in SQL. Why does the sort direction change?",
   "Trace a missed result from the query back through ranking, chunking and ingestion.",
-  "Can retrieval have perfect recall while an answer is wrong? Use one of your citations.",
+  "A retriever returns every relevant page and the answer is still wrong. Identify two possible causes.",
   "Compare a tool argument with a generated source ID. Which checks can you reuse?",
   "Redraw the refund flow and identify two places to stop before calling a model.",
   "Where should user identity live when an MCP tool reads a previous conversation?",
   "Replay a retry after human approval. What state must survive a crash?",
   "Turn one failed agent trace into a held-out evaluation case.",
   "How could retrieval bypass a permission check in your earlier document assistant?",
-  "Explain how to invalidate cached responses when a document is withdrawn.",
+  "Sketch a FastAPI request path. Which checks must run before serving a cached response?",
   "Show how a failed release would be detected, stopped and rolled back.",
   "Which benchmark supports your capstone design and where does it fall short?",
 ];
@@ -282,14 +319,14 @@ export const lessons = rows.map((row, i) => {
     difficulty:
       month === 1 ? "Beginner" : month === 4 ? "Advanced" : "Intermediate",
     minutes:
-      category === "Project"
-        ? 60
-        : day < 7
-          ? 20
-          : category === "Consolidation"
-            ? 40
-            : 30,
-    status: day <= 7 ? "Published" : "Planned",
+      day >= 91 ||
+      [20, 29, 36, 59, 89].includes(day) ||
+      (day % 7 === 0 && day > 14)
+        ? 90
+        : day >= 15
+          ? 75
+          : 60,
+    status: day <= 14 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

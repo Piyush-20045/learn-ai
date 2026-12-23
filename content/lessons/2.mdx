@@ -7,3 +7,7 @@ In Python, **def** names a function and the indented lines are its body. The par
 ## Make expectations executable
 
 An **assert** checks that a condition is true during a normal development run. When it fails, Python stops at the failing line. Try changing the expected value first so you recognize the error. Use explicit validation for production input because Python can disable assertions.
+
+## Try a boundary case
+
+Whitespace alone splits into an empty list. Joining that list gives an empty string. Test the cleaned value before keyword matching so a blank request can go to manual review. If a support reference is case sensitive, lowercase only the message used for comparison.

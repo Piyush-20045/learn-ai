@@ -1,0 +1,9 @@
+## Which earlier words matter?
+
+In “My parcel arrived damaged. Replace it”, the last token needs context to resolve “it”. Each token starts with a vector, a list of numbers. Learned projections produce a query for the current position, keys to compare against and values to mix. A dot product multiplies corresponding coordinates and sums them. A larger score gives that value more influence.
+
+## Follow one attention head
+
+The example uses two-dimensional keys and single-number values for easy arithmetic. Divide each dot product by the square root of the key dimension to moderate its scale. Softmax converts the scores to positive weights summing to one. Subtracting the largest score before exponentiating prevents overflow without changing the proportions.
+
+The causal mask excludes later positions before normalization. A real decoder combines several heads, adds position information and uses feed-forward layers with residual connections and normalization. Stacking blocks builds contextual representations. A final projection yields vocabulary scores. Attention weights alone do not establish what caused a prediction.

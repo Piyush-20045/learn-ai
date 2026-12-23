@@ -1,39 +1,39 @@
 "use client";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { weak, useToday } from "@/components/learning/revision";
+import { originalFirstDay } from "@/data/interviews";
+import { useState } from "react";
 import { labs } from "@/data/labs";
 import { lessons, href } from "@/data/course";
 import { update, useProgress } from "@/components/learning/store";
 import { ratings, dateKey, nextReview } from "@/lib/schedule";
-function subscribe(fn: () => void) {
-  const id = setInterval(fn, 30000);
-  return () => clearInterval(id);
-}
-function now() {
-  return dateKey();
-}
 export default function Review() {
   const { p } = useProgress(),
     [shown, reveal] = useState("");
-  const day = useSyncExternalStore(subscribe, now, () => "");
+  const day = useToday();
   const queue = Object.entries(p.reviews).sort((a, b) =>
     a[1].due.localeCompare(b[1].due),
   );
   const due = queue.filter(([, r]) => r.due <= day);
-  const item = due[0];
+  const item = due.find(([, r]) => weak(r)) ?? due[0];
+  const question = (n: number, i: number) =>
+    (p.originalFirstDay && n === 1 ? originalFirstDay : labs[n - 1].questions)[
+      i
+    ];
+  const needs = queue.filter(([, r]) => weak(r));
   return (
     <div className="stack">
-      <h1>Review</h1>
+      <h1>Revision</h1>
       <p className="sub">
         {due.length} due today or overdue ·{" "}
-        {queue.filter(([, r]) => r.step >= 4).length} of {queue.length} concepts
-        mastered
+        {queue.filter(([, r]) => r.step >= 4 && !weak(r)).length} of{" "}
+        {queue.length} concepts mastered
       </p>
       {item ? (
         (() => {
           const [key, r] = item,
             [n, i] = key.split("-").map(Number),
-            [q, a] = labs[n - 1].questions[i];
+            [q, a] = question(n, i);
           return (
             <section key={key} className="panel stack">
               <span className="label">
@@ -91,12 +91,25 @@ export default function Review() {
           </Link>
         </div>
       )}
+      {!!needs.length && (
+        <section className="panel stack">
+          <h2>Needs practice</h2>
+          {needs.map(([id, r]) => {
+            const [n, i] = id.split("-").map(Number);
+            return (
+              <Link className="link" key={id} href={href(n)}>
+                Day {n} · {question(n, i)[0]} · {r.due}
+              </Link>
+            );
+          })}
+        </section>
+      )}
       {!!queue.length && (
         <section className="panel stack">
           <h2>Review schedule</h2>
           <p className="sub">
-            Good follows days 1, 3, 7, 14 and 30. Again restarts tomorrow. Hard
-            steps back. Easy advances faster. Stage 4 marks mastery, with
+            Good follows days 1, 3, 7, 14, 30 and 60. Again restarts tomorrow.
+            Hard steps back. Easy advances faster. Stage 4 marks mastery, with
             continued practice.
           </p>
           {queue.map(([key, r]) => {
@@ -105,10 +118,11 @@ export default function Review() {
               <details key={key}>
                 <summary>
                   <span className="font-medium">
-                    Day {n} · {labs[n - 1].questions[i][0]}
+                    Day {n} · {question(n, i)[0]}
                   </span>
                   <span className="sub block">
-                    {r.due} · {r.step >= 4 ? "Mastered" : "Stage " + r.step} ·{" "}
+                    {r.due} ·{" "}
+                    {!weak(r) && r.step >= 4 ? "Mastered" : "Stage " + r.step} ·{" "}
                     {r.history.filter((h) => h.rating === "Again").length}{" "}
                     missed
                   </span>

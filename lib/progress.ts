@@ -4,7 +4,7 @@ import { projects } from "../data/projects";
 const day = z.int().min(1).max(120);
 const stamp = z.iso.datetime();
 const unique = (a: unknown[]) => a.length === new Set(a).size;
-export const progressSchema = z
+const legacySchema = z
   .strictObject({
     version: z.literal(1),
     completed: z.record(z.string().regex(/^[1-7]$/), stamp),
@@ -48,12 +48,93 @@ export const progressSchema = z
   .refine(
     (p) =>
       Object.keys(p.reviews).length === Object.keys(p.completed).length * 2 &&
-      Object.keys(p.reviews).every((k) => !!p.completed[k[0]]),
+      Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
   );
+const published = z.string().regex(/^(?:[1-9]|1[0-4])$/);
+const current = z
+  .strictObject({
+    ...legacySchema.shape,
+    version: z.literal(2),
+    skipPython: z.boolean(),
+    originalFirstDay: z.boolean(),
+    completed: z.record(published, stamp),
+    last: day.max(14).optional(),
+    reviews: z.record(
+      z.string().regex(/^(?:[1-9]|1[0-4])-[01]$/),
+      legacySchema.shape.reviews.valueType,
+    ),
+  })
+  .refine(
+    (p) =>
+      Object.keys(p.reviews).length === Object.keys(p.completed).length * 2 &&
+      Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
+  );
+export const progressSchema = z.union([
+  current,
+  legacySchema
+    .transform((old): z.input<typeof current> => {
+      const moved: Record<number, number> = {
+        4: 8,
+        5: 9,
+        6: 10,
+        8: 11,
+        9: 12,
+        10: 11,
+        11: 12,
+        12: 13,
+        13: 14,
+        31: 37,
+        32: 38,
+        33: 39,
+        34: 36,
+        35: 39,
+        37: 31,
+        38: 32,
+        39: 33,
+        40: 34,
+        100: 99,
+        102: 102,
+      };
+      const map = (id: number) => moved[id] ?? id;
+      const remap = <T>(items: Record<string, T>) =>
+        Object.fromEntries(
+          Object.entries(items).map(([key, v]) => {
+            const [id, ...rest] = key.split("-");
+            return [[map(+id), ...rest].join("-"), v];
+          }),
+        );
+      // Multiple former outlines can now share one topic. Keep both notes.
+      const notes: typeof old.notes = {};
+      for (const [id, note] of Object.entries(old.notes)) {
+        const target = map(+id);
+        const prior = notes[target];
+        notes[target] = prior
+          ? {
+              at: prior.at > note.at ? prior.at : note.at,
+              text: prior.text + "\n\nEarlier Day " + id + "\n" + note.text,
+            }
+          : note;
+      }
+      return {
+        ...old,
+        version: 2 as const,
+        skipPython: false,
+        originalFirstDay: !!old.completed[1],
+        completed: remap(old.completed),
+        last: old.last && map(old.last),
+        saved: [...new Set(old.saved.map(map))],
+        notes,
+        reviews: remap(old.reviews),
+      };
+    })
+    .pipe(current),
+]);
 export type Progress = z.infer<typeof progressSchema>;
 export function initial(): Progress {
   return {
-    version: 1,
+    version: 2,
+    skipPython: false,
+    originalFirstDay: false,
     completed: {},
     saved: [],
     notes: {},
@@ -64,7 +145,7 @@ export function initial(): Progress {
       url: "",
       done: false,
     })),
-    target: 30,
+    target: 60,
     start: "",
     level: "Beginner",
   };

@@ -1,0 +1,9 @@
+## Cross the API boundary
+
+A client sends a method, URL, headers and optional body. An HTTP POST to a chat endpoint typically sends a JSON object containing a model name and ordered messages. The client serializes the object, encodes it as bytes and declares the content type. The server returns a status and a response body.
+
+## Diagnose the right layer
+
+A timeout can occur without a response. An HTTP error carries a status. A successful response can still contain malformed JSON, a missing message or an incorrect prediction. Check each layer separately. A recorded response lets you test parsing without paying for inference.
+
+The example uses Ollama’s non-streaming chat format. Streaming requires a different parser because more than one JSON record can arrive.

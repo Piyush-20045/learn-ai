@@ -1,0 +1,19 @@
+## Run the same request two ways
+
+Ollama exposes a local HTTP service. It loads the requested model, formats messages using a chat template, tokenizes the input and generates a reply. A cold request may include model loading. Later requests may reuse the loaded model. Record the model tag and distinguish load time from generation time.
+
+## Choose a practice path
+
+Run the script as written to replay a recorded response. For live practice, follow the linked quickstart, start Ollama and use **ollama list** to choose an installed chat model. Set the **OLLAMA_MODEL** environment variable to its exact tag. The script sends only synthetic text to the loopback address. A connection failure suggests checking the service first. An unknown model error calls for checking the tag.
+
+## Close the loop
+
+Compare the reply with the expected label. Replay gives a predictable test for extraction. Live replies can include explanations or different casing. Keep raw responses for your synthetic examples so that you can diagnose prompt and parsing failures separately.
+
+## Diagnose a slow first call
+
+This one-label exercise caps generation at 64 tokens and requests a short context. It disables extended reasoning for compatible models. If your model rejects the **think** option, remove that field. A timeout after the service accepts a request can mean the model is still loading or generating. Check the server log, try a smaller model and compare a second run before changing the timeout.
+
+During a local run, a short prompt asking for a label followed by “Refund please” produced a refusal to process a payment. The service returned HTTP 200. The classifier still failed. A second run returned “billing for refund requests”. That is understandable to a person but fails an exact label check.
+
+The example previews Day 18’s structured outputs. The **format** object specifies the allowed response shape. Its **enum** restricts the label to two choices. Parse the HTTP envelope first and the JSON text inside **content** second. A permitted label can still be incorrect. For ambiguous tickets, introduce an unknown label before using the classifier in a real queue. See [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs).

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Copy, Maximize2 } from "lucide-react";
 import { type Lesson, href, months } from "@/data/course";
+import { interviews } from "@/data/interviews";
 import { labs } from "@/data/labs";
 import { dateKey } from "@/lib/schedule";
 import { update, useProgress } from "./store";
@@ -125,11 +126,14 @@ export function Reader({
         </p>
         {l.review && (
           <p>
-            <strong>Weekly teach-back · </strong>
+            <strong>
+              Mock interview · Close your notes. In ten minutes, explain your
+              reasoning aloud, show a failure and defend one tradeoff.{" "}
+            </strong>
             {l.review}
           </p>
         )}
-        {day > 1 && (
+        {day > 1 && !(day === 8 && p.skipPython) && (
           <Link className="link" href={href(day - 1)}>
             Recommended first · Day {day - 1}
           </Link>
@@ -140,6 +144,10 @@ export function Reader({
       </section>
       {lab && (
         <>
+          <p className="sub">
+            10 min to read · 15 min to trace the example · 20 min to build and
+            verify · 15 min for recall and interview practice
+          </p>
           <div className="lesson stack">{children}</div>
           <section className="min-w-0 overflow-hidden rounded-xl bg-neutral-950 text-white dark:border">
             <div className="row border-b border-neutral-800 px-4 py-3 text-sm">
@@ -172,8 +180,8 @@ export function Reader({
             </details>
             <h3>Verify your solution</h3>
             <p>
-              Save and run <code>python3 router.py</code> after each change.{" "}
-              {lab.verify}
+              Save as router.py and run <code>python3 router.py</code> (Windows{" "}
+              <code>py router.py</code>) after each change. {lab.verify}
             </p>
           </section>
           <h2>Active recall</h2>
@@ -184,6 +192,22 @@ export function Reader({
               <p className="mt-3">{a}</p>
             </details>
           ))}
+          <h2>Interview practice</h2>
+          <details className="panel">
+            <summary>{interviews[day - 1][0]}</summary>
+            <p className="mt-3">{interviews[day - 1][1]}</p>
+          </details>
+          <section className="panel stack">
+            <h2>Teach it back</h2>
+            <p>
+              Close your notes. Explain the mechanism, give a use case and
+              describe one limitation aloud.
+            </p>
+            <details>
+              <summary>Compare with the takeaway</summary>
+              <p>{interviews[day - 1][2]}</p>
+            </details>
+          </section>
         </>
       )}
       <section className="panel stack">
@@ -202,7 +226,7 @@ export function Reader({
           </button>
         ))}
       <div className="row">
-        {day > 1 && (
+        {day > 1 && !(day === 8 && p.skipPython) && (
           <Link className="secondary" href={href(day - 1)}>
             ← Previous
           </Link>
