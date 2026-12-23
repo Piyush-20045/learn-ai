@@ -1,13 +1,30 @@
 "use client";
 import { dateKey } from "@/lib/schedule";
-import { useState } from "react";
+import { Milestone } from "@/components/learning/milestone";
+import { projects } from "@/data/projects";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { lessons, months, href } from "@/data/course";
 import { useProgress } from "@/components/learning/store";
 import { Save } from "@/components/learning/shared";
+import { useSearchParams } from "next/navigation";
 export default function Roadmap() {
+  return (
+    <Suspense fallback={<h1>Roadmap</h1>}>
+      <Course />
+    </Suspense>
+  );
+}
+function Course() {
+  const params = useSearchParams();
   const [search, set] = useState(""),
-    [filter, choose] = useState("All statuses");
+    [filter, choose] = useState(
+      params.has("notes")
+        ? "With notes"
+        : params.has("projects")
+          ? "Projects"
+          : "All statuses",
+    );
   const { p } = useProgress();
   const matches = lessons.filter(
     (l) =>
@@ -18,6 +35,7 @@ export default function Roadmap() {
         l.check,
         l.category,
         l.source,
+        p.notes[l.day]?.text,
         l.review,
         months[l.month - 1],
       ]
@@ -26,6 +44,8 @@ export default function Roadmap() {
         .includes(search.trim().toLowerCase()) &&
       (filter === "All statuses" ||
         filter === l.status ||
+        (filter === "With notes" && p.notes[l.day]) ||
+        (filter === "Projects" && projects.some((pr) => pr.day === l.day)) ||
         (filter === "Completed" && p.completed[l.day]) ||
         (filter === "Bookmarked" && p.saved.includes(l.day)) ||
         (filter === "To study" &&
@@ -36,15 +56,15 @@ export default function Roadmap() {
     <div className="stack">
       <h1>Roadmap</h1>
       <p className="sub">
-        Follow the days in order at your own pace. Days 1–7 include full
-        lessons. Days 8–120 include study tasks and references while the
+        Follow the days in order at your own pace. Days 1–14 include full
+        lessons. Days 15–120 include study tasks and references while the
         detailed lessons are in progress.
       </p>
       <div className="row">
         <input
           type="search"
           aria-label="Search curriculum"
-          placeholder="Search topics, tools or skills…"
+          placeholder="Search topics or lesson notes…"
           className="flex-1 basis-52"
           value={search}
           onChange={(e) => set(e.target.value)}
@@ -61,6 +81,8 @@ export default function Roadmap() {
             "Completed",
             "Planned",
             "Bookmarked",
+            "With notes",
+            "Projects",
           ].map((f) => (
             <option key={f}>{f}</option>
           ))}
@@ -102,35 +124,43 @@ export default function Roadmap() {
                     </span>
                   </summary>
                   {group.map((l) => (
-                    <div
-                      key={l.id}
-                      className="mt-4 flex items-center gap-3 border-t pt-4"
-                    >
-                      <Link
-                        className="min-w-0 flex-1 hover:text-primary"
-                        href={href(l.day)}
-                      >
-                        <div className="sub">
-                          Day {l.day} · {l.minutes} min ·{" "}
-                          <span className="pill">{l.difficulty}</span>
-                          {p.start &&
-                            " · " +
-                              dateKey(
-                                new Date(p.start + "T12:00:00"),
-                                l.day - 1,
-                              )}
-                        </div>
-                        <h3 className="my-1">{l.title}</h3>
-                        <p className="sub">{l.task}</p>
-                        <span
-                          className={
-                            l.status === "Planned" ? "sub" : "pill mt-2"
-                          }
+                    <div key={l.id}>
+                      <div className="mt-4 flex items-center gap-3 border-t pt-4">
+                        <Link
+                          className="min-w-0 flex-1 hover:text-primary"
+                          href={href(l.day)}
                         >
-                          {p.completed[l.day] ? "✓ Completed" : l.status}
-                        </span>
-                      </Link>
-                      <Save day={l.day} />
+                          <div className="sub">
+                            Day {l.day} · {l.minutes} min ·{" "}
+                            <span className="pill">{l.difficulty}</span>
+                            {p.start &&
+                              " · " +
+                                dateKey(
+                                  new Date(p.start + "T12:00:00"),
+                                  l.day - 1,
+                                )}
+                          </div>
+                          <h3 className="my-1">{l.title}</h3>
+                          <p className="sub">{l.task}</p>
+                          <span
+                            className={
+                              l.status === "Planned" ? "sub" : "pill mt-2"
+                            }
+                          >
+                            {p.completed[l.day] ? "✓ Completed" : l.status}
+                          </span>
+                        </Link>
+                        <Save day={l.day} />
+                      </div>
+                      {projects.some((pr) => pr.day === l.day) && (
+                        <details className="mt-3" open={filter === "Projects"}>
+                          <summary className="link">
+                            Project milestone ·{" "}
+                            {projects.find((pr) => pr.day === l.day)?.title}
+                          </summary>
+                          <Milestone day={l.day} />
+                        </details>
+                      )}
                     </div>
                   ))}
                 </details>

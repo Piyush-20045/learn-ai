@@ -102,6 +102,13 @@ export default function Settings() {
           </button>
           <button
             className="secondary"
+            disabled={invalid}
+            onClick={() => download("notes", p.notes)}
+          >
+            Export notes
+          </button>
+          <button
+            className="secondary"
             onClick={() => {
               if (
                 confirm("Permanently clear all AI/120 data on this device?") &&
