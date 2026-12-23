@@ -30,6 +30,6 @@ The optional start date annotates the roadmap. No lesson is date locked. Weekly 
 - To publish more days, add MDX and lab entries, register them in the lesson route, extend publication and schema bounds, and test old backups. Preserve IDs or migrate existing data before changing the order of lessons, questions or checklist items.
 - tests/course.test.mjs verifies ordering, weekly alignment, review dates and the outputs of the fourteen examples. Run under multiple TZ values to check date boundaries.
 
-See [the day-by-day curriculum](CURRICULUM.md) for the audit, learning goals, exercises, estimates and interview prompts. Use the dashboard to skip Python without awarding completions. Find projects and saved notes through Roadmap filters. Revision prioritizes due cards last rated Again or Hard. Settings contains backups.
+See [the day-by-day curriculum](CURRICULUM.md) for the audit, learning goals, exercises, estimates and interview prompts. Use the dashboard to skip Python without awarding completions. The Projects page shows all six builds and their saved checklists. Find project days and saved notes through Roadmap filters. Revision prioritizes due cards last rated Again or Hard. Settings contains backups.
 
 The original browser key is retained. Version 1 backups load through a migration that moves completed training, evaluation and token lessons to days 8–10 with their review dates and history. Older Day 1 cards retain their original questions. Notes on replaced self-study outlines may need checking because those topics have changed.

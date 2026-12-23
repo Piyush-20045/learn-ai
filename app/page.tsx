@@ -212,7 +212,7 @@ export default function Dashboard() {
           ) : (
             <p>All six projects complete</p>
           )}
-          <Link className="link" href="/roadmap?projects=1">
+          <Link className="link" href="/projects">
             View projects →
           </Link>
         </section>

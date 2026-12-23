@@ -2,6 +2,8 @@ export const projects = [
   {
     day: 20,
     title: "Model API classifier",
+    outcome: "Route support tickets with a model, validate its output, and compare it with a rule-based baseline.",
+    skills: ["Model APIs", "Structured output", "Evaluation"],
     tasks: [
       "Send a ticket through a chat API",
       "Validate the label against a schema",
@@ -12,6 +14,8 @@ export const projects = [
   {
     day: 29,
     title: "Streaming chatbot",
+    outcome: "Build a multi-turn chat interface that streams responses and recovers from interruption.",
+    skills: ["Conversation state", "Streaming", "Cancellation"],
     tasks: [
       "Store turns per session",
       "Render partial responses",
@@ -22,6 +26,8 @@ export const projects = [
   {
     day: 36,
     title: "Local Ollama assistant",
+    outcome: "Run a small assistant locally and document the model choice, speed, and offline behavior.",
+    skills: ["Local inference", "Model selection", "Latency"],
     tasks: [
       "Document model setup and license",
       "Connect a local chat adapter",
@@ -32,6 +38,8 @@ export const projects = [
   {
     day: 59,
     title: "RAG document assistant",
+    outcome: "Answer questions from documents with traceable citations and a clear abstention path.",
+    skills: ["Document ingestion", "Retrieval", "Grounded answers"],
     tasks: [
       "Chunk documents with source IDs",
       "Retrieve ranked passages",
@@ -42,6 +50,8 @@ export const projects = [
   {
     day: 89,
     title: "Human-approved agent",
+    outcome: "Create a tool-using workflow that pauses for approval before any consequential action.",
+    skills: ["Tool calling", "Approval", "Idempotency"],
     tasks: [
       "Validate tool arguments",
       "Bind approval to the proposed action",
@@ -52,6 +62,8 @@ export const projects = [
   {
     day: 120,
     title: "Production AI capstone",
+    outcome: "Ship one complete AI application with measurable quality and a documented recovery plan.",
+    skills: ["Evaluation", "Security", "Deployment"],
     tasks: [
       "Define a measurable use case",
       "Build a complete workflow",

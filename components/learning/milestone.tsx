@@ -24,7 +24,14 @@ export function Milestone({ day }: { day: number }) {
       <h2>
         {i + 1}. {project.title}
       </h2>
+      <p className="sub">{project.outcome}</p>
+      <div className="flex flex-wrap gap-2" aria-label="Skills practiced">
+        {project.skills.map((skill) => (
+          <span className="pill" key={skill}>{skill}</span>
+        ))}
+      </div>
       <Meter n={count} total={state.checks.length} />
+      <h3>Build requirements</h3>
       {project.tasks.map((t, j) => (
         <label key={t} className="flex items-center gap-3">
           <input
