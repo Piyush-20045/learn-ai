@@ -17,11 +17,11 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 22–28** — build and test the pieces of the streaming chatbot in one week.
+**Days 29–35** — finish the streaming chatbot and start FAQ retrieval.
 
-- Days 22–24 introduce separate conversation histories, context trimming and stream decoding.
-- Days 25–27 show partial replies, cancel a request, discard late chunks and limit retries.
-- Day 28 replays a broken stream. Have the learner explain when a retry would duplicate visible text and demonstrate recovery in a mock interview. Keep the integrated project for Day 29.
+- Days 29–30 integrate the Week 4 components. Demonstrate three completed turns, cancel the fourth, then open an empty session. Include a clean-folder setup check and a short release demo.
+- Days 31–32 compare paraphrases with unrelated questions. Use small, clearly labeled illustrative vectors for cosine arithmetic, including a zero-vector failure.
+- Days 33–35 build a versioned FAQ index and exact search. Keep a runnable offline fixture distinct from live embedding results. Freeze relevant document IDs before comparing keyword and semantic retrieval. Diagnose one false match and one unanswered question in the weekly mock interview.
 
 ## Later weeks
 
@@ -42,7 +42,7 @@ The original starters ran, but running them alone left several questions unanswe
 
 ### Reusable request
 
-> Complete the next weekly batch in docs/content-plan.md. Read the relevant day sections and the previous handoff. Verify the examples and update the handoff. Report changed days, checks and the next batch in five lines.
+> Continue the next seven-day batch from docs/content-plan.md. Follow its handoff and checks, update the plan, and commit the verified changes locally.
 
 ### Handoff
 
@@ -52,4 +52,6 @@ Days 18–19 are published. The offline fixtures are synthetic. C is a valid unk
 
 Days 20–21 finish Week 3. On ten frozen synthetic tickets, majority, rules and local Qwen 3.5 2B scored 4/10, 6/10 and 6/10. The model sent five to review, including three invalid labels. T8 was a valid but wrong dispatch. Preserve the raw replay. Use fresh data for any new independent estimate. Day 21 reuses the Day 17 development runs. C regressed and E remained wrong.
 
-Next, carry one synthetic follow-up through Days 22–28. Start with two separate histories that would yield different answers to the same question. Preserve the system message and latest user turn, handle a request that cannot fit and test a multibyte character split across chunks. Reuse Day 10’s budget and Day 14’s offline/live distinction.
+Days 22–28 finish Week 4. The synthetic follow-up “Where is it?” refers to Café Luna in A and platform 3 in B. Day 23 uses Day 10’s 1,024-token window. Days 24 and 28 share the text-only chatStream decoder. Day 25 displays snapshots, Day 26 cancels a real asyncio task with simulated late events and Day 27 uses a virtual retry clock. Day 28 saves one pair after truncation, a deadline and an explicit restart. No live model is needed for these replays.
+
+For Day 29, combine the separate components. Protect writes with the active attempt ID, time out silent reads and accept a complete answer only once. Keep failed drafts out of history. Reuse the stream tests, including the split UTF-8 character and a mid-stream error. Verify the second project checklist. For Day 31, turn the synthetic shop’s pickup, refund and order questions into an FAQ corpus.
