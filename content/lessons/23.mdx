@@ -1,0 +1,26 @@
+## The follow-up now includes a receipt
+
+The customer pastes a receipt before “Where is it?” You need room for both the question and the answer. Cutting the oldest messages one at a time could leave a reply without its question.
+
+Use Day 10’s 1,024-token example. Reserve 120 for instructions and 200 for generation. That leaves **704 tokens for history plus the new input**. The supplied costs include formatting and stand in for measured token counts of full turns. The short names in the list are just labels.
+
+## Keep the most recent complete turns
+
+Start with the newest pair. Subtract its cost if it fits. Stop at the first pair that would exceed the remaining budget. Finally reverse the selected pairs to restore chronological order. This keeps an unbroken ending to the conversation. It can leave space unused.
+
+With a 130-token input, which turns survive? Can a 465-token input fit while losing the answer?
+
+<details>
+<summary>Trace both budgets</summary>
+
+At 130, history gets 574. Keep the location for 240 and account details for 300. Only 34 remain, so the 60-token greeting goes. Send account details before the location.
+
+At 465, history gets 239. The location misses by one token. Even though the greeting would fit, it cannot identify the order. Ask for the order number or retrieve an authorized record.
+
+</details>
+
+## Distinguish two failures
+
+With no useful history, a short clarification may still fit. With a 705-token input, even an empty history cannot fit the required parts. Reject the request locally and explain how to shorten it.
+
+Keep the full conversation separate from this temporary selection. In a real client, count the model’s formatted messages, include any extra instructions and configure an output limit consistent with your reserve. Counting Python characters will give the wrong budget.

@@ -1,0 +1,30 @@
+## Two customers ask “Where is it?”
+
+One customer just asked about an order. Another asked about a train. If your application sends only the latest question to a chat model, both requests look identical. What evidence would let the model answer each person correctly?
+
+Today you will inspect the **request** before spending time on generation. The example uses invented locations and makes no network calls.
+
+## Build a conversation from pairs
+
+A completed turn contains the user’s message and the assistant’s answer. Store these pairs under the conversation they belong to. For each call to the chat API, build a fresh ordered list.
+
+1. Start with a system instruction describing how to use the conversation.
+2. Add each completed user and assistant pair in order.
+3. Add the pending question once. Keep it out of completed history until an answer succeeds.
+
+The role tells the model who contributed the text. Swapping roles makes the customer appear to have supplied the previous answer. Reusing one mutable list across sessions can expose another customer’s details.
+
+<details>
+<summary>Predict the message immediately before the question in each chat</summary>
+
+In A the assistant located order 7 at Café Luna. In B it located train 8 at platform 3. A new chat has no prior pair, so only the system instruction precedes the question. A useful answer there would ask what the customer is looking for.
+
+The code prints the second-to-last message so you can check this without relying on the model to follow instructions.
+
+</details>
+
+## Diagnose a wrong location
+
+If A gets a platform number, inspect the outgoing message list first. If it contains B’s train, fix session selection. If only the correct order is present, investigate the generated answer and the reliability of the earlier claim.
+
+A session key in this exercise selects a list. In a shared service, check ownership before reading that list. For a changing location, consult the current order record before promising a pickup spot.

@@ -60,6 +60,38 @@ const promptRuns = `v2 = dict(A="billing", B="access", C="unknown", D="billing",
 v3 = dict(A="billing", B="access", C="access", D="billing", E="billing")
 `;
 
+const followUp = `question = "Where is it?"
+`;
+
+const chatStream = String.raw`import json
+
+def frame(text, done=False):
+    event = {"message": {"content": text}, "done": done}
+    return (json.dumps(event, ensure_ascii=False) + "\n").encode()
+
+def events(chunks):
+    pending = b""
+    for chunk in chunks:
+        pending += chunk
+        while b"\n" in pending:
+            line, pending = pending.split(b"\n", 1)
+            if not line.strip():
+                continue
+            event = json.loads(line.decode("utf-8"))
+            if "error" in event:
+                raise ValueError(event["error"])
+            text = event["message"]["content"]
+            done = event["done"]
+            if not isinstance(text, str) or type(done) is not bool:
+                raise ValueError("invalid fields")
+            if done and event.get("done_reason", "stop") != "stop":
+                raise ValueError("unfinished generation")
+            yield text, done
+            if done:
+                return
+    raise ValueError("partial record" if pending else "missing done")
+`;
+
 export const labs = [
   {
     code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
@@ -567,6 +599,221 @@ for key, target in gold.items():
     questions: [
       ["Why pair runs by ticket ID?", "When replies arrive in different orders, comparing by position can invent a regression. Check coverage and compare each ID against its own reference."],
       ["Why retire a test set after tuning on its errors?", "The errors have influenced the next design. Keep the examples for regression tests and reserve fresh cases for an independent estimate."],
+    ],
+  },
+  {
+    code: followUp + `
+sessions = {
+    "A": [("Find my order.", "Order 7 is at Café Luna.")],
+    "B": [("Find my train.", "Train 8 is at platform 3.")],
+}
+
+def messages(session, question):
+    chat = [{"role": "system", "content": "Use only this chat. Ask if unsure."}]
+    for user, answer in sessions.get(session, []):
+        chat.append({"role": "user", "content": user})
+        chat.append({"role": "assistant", "content": answer})
+    chat.append({"role": "user", "content": question})
+    return chat
+
+for session in ("A", "B", "new"):
+    chat = messages(session, question)
+    print(session, [m["role"] for m in chat], chat[-2]["content"])`,
+    exercise: "Print the full message list for A and B. Add a completed correction to A moving the order to Gate 4. Build A twice and check that the second request does not gain an extra question. Inspect B and a new session for traces of Gate 4.",
+    stretch: "Use Day 14’s local client with messages('A', question) and streaming disabled. Compare the live answer with an empty session. Record the request separately from the generated text. A model may still guess.",
+    verify: "Initially A and B each have four messages. The new chat has two. After the correction both builds of A have six, B has four and only A mentions Gate 4.",
+    questions: [
+      ["Why does the same follow-up mean different things in A and B?", "The preceding messages identify a different object and location. The request supplies that context each time."],
+      ["When should you store the next pair?", "After a successful answer. Keep the pending question separate so a retry cannot append it twice."],
+    ],
+  },
+  {
+    code: followUp + `
+# Each cost includes the formatting for that part of the request.
+history = [("greeting", 60), ("account details", 300), ("order at Café Luna", 240)]
+
+def trim(turns, incoming, limit=1024, system=120, reply=200):
+    free = limit - system - incoming - reply
+    if free < 0:
+        raise ValueError("shorten question")
+    kept = []
+    for name, cost in reversed(turns):
+        if cost > free:
+            break
+        kept.append(name)
+        free -= cost
+    return kept[::-1], free
+
+# Simulate the follow-up with a long pasted receipt.
+print(question, trim(history, 130))
+print(trim(history, 704))`,
+    exercise: "Draw the retained turns for input costs 104, 130 and 465. Run all three and confirm history stays unchanged. Try 705 and catch the error. Decide what to ask when the location has disappeared.",
+    stretch: "Change the reply reserve to 300. Find the largest input that still retains the order. Write tests one token below and above that boundary. Explain why keeping only a greeting would be misleading.",
+    verify: "104 keeps all three with zero spare. 130 drops only the greeting and leaves 34. At 465 even the newest pair cannot fit. 704 fits without history and 705 raises shorten question. With a 300-token reserve the order fits through 364.",
+    questions: [
+      ["Why keep complete pairs?", "An isolated reply may refer to a missing question. Dropping the pair preserves the conversation structure."],
+      ["Why can a request fit yet still need clarification?", "Trimming may remove the only evidence resolving a pronoun. Ask what the user means before answering."],
+    ],
+  },
+  {
+    code: chatStream + `
+wire = frame("Café") + frame(" Luna") + frame(".", True)
+cut = wire.index("é".encode()) + 1
+chunks = [wire[:cut], wire[cut:]]
+parts = []
+for text, done in events(chunks):
+    parts.append(text)
+    print(repr(text), done)
+print("".join(parts))`,
+    exercise: "Print the last byte of the first read in hex. Decode that read alone inside a try block and catch UnicodeDecodeError. Restore the parser and move the cut to every possible byte boundary, checking the joined answer each time.",
+    stretch: "Adapt Day 14’s local chat request to stream text with thinking disabled. Pass the binary response iterator to events. Compare time to first nonempty text with total elapsed time. Keep the synthetic replay as your repeatable test.",
+    verify: "The split leaves c3 at the end of read one. The parser yields three events and Café Luna. including the final period. Dropping the entire final frame raises missing done. Removing only the last newline raises partial record under this strict policy.",
+    questions: [
+      ["Why split on a newline byte before decoding?", "A read can end inside a UTF-8 character. Collecting the whole line keeps those bytes together for decoding."],
+      ["Why process text before stopping at done?", "A final event can carry content. Breaking first can lose the last part of the answer."],
+    ],
+  },
+  {
+    code: String.raw`def display(deltas):
+    draft = ""
+    print("pending", flush=True)
+    for text, done in deltas:
+        draft += text
+        state = "complete" if done else "streaming"
+        print(state, ascii(draft), flush=True)
+        if done:
+            return draft
+    print("failed", ascii(draft), flush=True)
+    return None
+
+history = []
+for attempt in [[("Café", False)], [("Café", False), (" Luna.", True)]]:
+    answer = display(attempt)
+    if answer is not None:
+        history.append(answer)
+print("saved", len(history))`,
+    exercise: "Add an empty attempt and an attempt containing the Python escape sequence \\x1b followed by [31m. End the latter with a completion event. Check the terminal output and count saved answers. Then pass the complete Day 24 event iterator into display.",
+    stretch: "Replace ascii with repr for readable accented text. Wrap iteration in an exception handler for Day 24’s ValueError and display failed before returning None. Never promote a draft after a parser error.",
+    verify: "Initially the failed draft is visible and only one answer is saved. An empty attempt fails. The control character prints as an escape without changing terminal color. The added complete attempt raises the saved count to two.",
+    questions: [
+      ["Why can an answer look complete before the client accepts it?", "Punctuation is generated text. The client waits for the protocol’s completion signal and checks the outcome."],
+      ["Why does the terminal show the growing answer several times?", "Each line is a snapshot of one draft. An interface would replace the same text node on each update."],
+    ],
+  },
+  {
+    code: `import asyncio
+
+async def produce(started):
+    try:
+        started.set()
+        await asyncio.Event().wait()  # Simulate a stalled read.
+    finally:
+        print("reader closed")
+
+async def main():
+    active = 1
+    started = asyncio.Event()
+    task = asyncio.create_task(produce(started))
+    await started.wait()
+    active = 2  # The learner pressed Stop, then sent another request.
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        print("cancelled")
+
+    deadline = 50
+    draft = ""
+    for owner, ms, text in [(1, 5, "old"), (2, 10, "Café"), (2, 50, " Luna")]:
+        if owner != active:
+            print("stale", owner)
+        elif ms >= deadline:
+            print("expired", owner)
+            break
+        else:
+            draft += text
+    print("draft", draft)
+
+asyncio.run(main())`,
+    exercise: "Move the last arrival from 50 to 49 milliseconds. Add another old event at 12 milliseconds. Run once with the owner check and once without it. Restore the guard and explain why the draft must remain provisional.",
+    stretch: "Replace the explicit cancel call and await with await asyncio.wait_for(task, timeout=0.05) inside the try block. Catch asyncio.TimeoutError. Confirm the cleanup still runs and explain what would happen if a blocking read occupied the event loop.",
+    verify: "Cleanup precedes cancelled. Request 1 is stale, 2 expires at 50 and only Café remains. At 49 the draft reads Café Luna. Without filtering, old text leaks in. Neither run received a completion event.",
+    questions: [
+      ["Why await a cancelled task?", "The cancellation request is cooperative. Awaiting lets cleanup run and exposes the task’s final outcome."],
+      ["Why check an ID after cancellation?", "Already queued callbacks may still arrive. Only the active request may update its draft."],
+    ],
+  },
+  {
+    code: `# Each simulated attempt costs 100 ms. Delays use a virtual clock.
+def fetch(outcomes, budget=900):
+    elapsed = 0
+    for attempt, status in enumerate(outcomes, 1):
+        if elapsed + 100 > budget:
+            return "deadline", attempt - 1, elapsed
+        elapsed += 100
+        if status == 200:
+            return "ok", attempt, elapsed
+        if status not in ("timeout", 503):
+            return "stop", attempt, elapsed
+        if attempt == 3:
+            return "exhausted", attempt, elapsed
+        delay = 100 * 2 ** (attempt - 1)
+        if elapsed + delay + 100 > budget:
+            return "deadline", attempt, elapsed
+        elapsed += delay
+    raise ValueError("missing simulated outcome")
+
+print(fetch(["timeout", 503, 200]))
+print(fetch([400, 200]))
+print(fetch([503, 503, 503, 200]))
+print(fetch([503, 503, 200], budget=550))`,
+    exercise: "Trace elapsed time after each attempt and delay. Test budgets of 599 and 600 on the first sequence. Replace 400 with 401 and verify no second call occurs. Explain why these tests use a virtual clock.",
+    stretch: "Model a 503 with a Retry-After delay of one second. Treat that as the minimum wait and reject the retry when it cannot fit. Add a seeded random delay for several clients and compare their next start times.",
+    verify: "The first sequence succeeds on call three at 600 ms. A bad request stops at 100. Three 503s exhaust the cap at 600. A budget of 550 or 599 stops after two calls at 300. Exactly 600 permits success.",
+    questions: [
+      ["Why cap elapsed time as well as attempts?", "Slow reads and waiting between attempts can exhaust the user’s time budget even with few calls."],
+      ["Why avoid blindly retrying a timeout?", "The server might have completed work even though the client missed the response. Check whether repeating the operation is safe."],
+    ],
+  },
+  {
+    code: chatStream + "\n" + followUp + String.raw`
+def replay(schedule, deadline=50):
+    def reads():
+        for ms, data in schedule:
+            if ms >= deadline:
+                raise TimeoutError("deadline")
+            yield data
+
+    draft = ""
+    try:
+        for text, done in events(reads()):
+            draft += text
+            if done:
+                return "complete", draft
+    except (ValueError, TimeoutError, KeyError, TypeError) as error:
+        return "failed: " + str(error), draft
+
+first = frame("Café")
+last = frame(" Luna.", True)
+history = []
+for schedule in [
+    [(5, first), (15, last[:-4])],
+    [(5, first), (60, last)],
+    [(5, first), (20, last)],
+]:
+    # Each row represents a separate user-initiated attempt.
+    state, draft = replay(schedule)
+    print(state, repr(draft))
+    if state == "complete":
+        history.append((question, draft))
+        break
+print(history)`,
+    exercise: "Add a stream that returns an error object after the first event and one that ends cleanly without done. Move the late event to exactly 50. Assert that only a completed replacement reaches history. Demonstrate the duplicate prefix you would see if drafts were appended across attempts.",
+    stretch: "Record attempt ID, elapsed time, reason and visible character count without logging text. Add Day 26’s stale event after a retry starts. Decide when Day 27’s bounded retry is safe, and require explicit restart once any text was shown.",
+    verify: "The first two drafts stop at Café with partial record and deadline. The third produces Café Luna. once in a single saved pair. An error object surfaces its message, an unfinished stream reports missing done and 50 still expires.",
+    questions: [
+      ["What must survive a failed stream?", "Preserve completed history and keep the pending question available for retry. Mark the partial answer failed outside history."],
+      ["Why is restarting different from resuming?", "A fresh generation may repeat or change earlier words. Only a protocol with a supported continuation position can reliably resume the same stream."],
     ],
   },
 ];

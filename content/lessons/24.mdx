@@ -1,0 +1,28 @@
+## When half a letter arrives
+
+Yesterday you built an input. Now imagine the answer “Café Luna.” arriving over a network. The first read ends halfway through **é**. Decoding that read immediately fails even though the complete response is valid.
+
+Ollama’s streaming HTTP API sends newline-delimited JSON. A **read** is whatever bytes the client receives together. A **record** is one complete JSON line. A chat record can carry a text fragment in message.content. Nothing requires those boundaries to coincide.
+
+## Follow the bytes
+
+The offline generator uses real UTF-8 bytes. It emits three records and deliberately divides them into two reads. The parser keeps unfinished bytes between reads.
+
+1. Append new bytes to the pending buffer.
+2. Split off each complete line. Decode it, parse JSON and check for an error.
+3. Yield the text and completion flag. The caller can display each fragment immediately.
+
+Python’s yield pauses the function with its local variables intact. The next loop iteration asks it for another event. Predict how many events each read produces before running the example.
+
+<details>
+<summary>Inspect the split and the last period</summary>
+
+The bytes for é are C3 A9 in hexadecimal. The first read stops after C3 and has no newline, so it produces zero events. The second supplies A9 and all remaining lines. The loop yields “Café”, “ Luna” and “.”. The last record also marks completion. Discarding it early loses punctuation.
+
+</details>
+
+## Decide what counts as success
+
+This text-only exercise requires newline-terminated records and a final done flag. It rejects an explicit finish reason other than stop, including a length limit. A missing flag at end of stream and an unfinished line are different clues. Preserve both when diagnosing failures.
+
+The parser assumes small trusted fixtures. A live client should bound the pending buffer and wait time. If using an SDK that already delivers parsed events, start at the text accumulation step.

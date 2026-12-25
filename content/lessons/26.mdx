@@ -1,0 +1,26 @@
+## Stop should keep working after the next question
+
+The user presses Stop during a slow answer and immediately sends a new question. An old fragment is already waiting to be displayed. Cancelling the network reader alone cannot remove that queued update.
+
+Today you will run a real Python task cancellation and then replay queued events with simulated arrival times. Run the file from a terminal so asyncio.run can start its own event loop.
+
+## Read the asynchronous code
+
+An async function can pause at await while other work runs. Creating a task schedules the reader. The first event tells the caller the reader has started. A second event never fires, simulating a stalled read without any network access.
+
+When the user stops, retire the old request ID. Calling cancel asks Python to interrupt the task. Awaiting the task lets its finally block run. In a real client, use that block to close the response. The example prints a cleanup marker. Local cancellation alone cannot prove the remote server stopped computing.
+
+## Which events can change the draft?
+
+Request 2 owns the screen and expires 50 milliseconds after it starts. An event from request 1 arrives at 5, then two from request 2 at 10 and 50. Predict the visible text.
+
+<details>
+<summary>Check ownership before accepting a fragment</summary>
+
+Ignore the old event even though it arrived early. Accept “Café” at 10. At the deadline itself, this client stops accepting events. Leave the draft incomplete. Extending the deadline by one millisecond admits “ Luna” but still supplies no completion marker.
+
+</details>
+
+## Handle silence too
+
+Checking timestamps only when data arrives cannot stop a reader that never wakes up. Give the running task its own timer. For a real deadline, measure elapsed time with a monotonic clock and pass the remaining time into each wait. Restarting the whole timeout on every fragment lets a trickle of data keep the request alive indefinitely.

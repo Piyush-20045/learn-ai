@@ -1,0 +1,26 @@
+## When is another attempt worth it?
+
+A location lookup stalls before showing any text. The next attempt gets HTTP 503, indicating unavailable service. A third might work. Should you spend the customer’s remaining time trying?
+
+This simulation assumes a repeatable lookup with no visible output. A timeout tells you the client stopped waiting. It leaves the server’s outcome uncertain. Never apply this policy blindly to a payment or order change. Even repeated generation can cost money.
+
+## Give the whole operation one clock
+
+Each simulated call costs 100 milliseconds. After a retryable failure, wait 100 milliseconds, then 200. Doubling the delay is **exponential backoff**. Stop after three total attempts. A 400 for bad input needs a corrected request, so stop immediately.
+
+The clock is a number in the exercise. You can replay the same failure instantly without sleeping. Before another call, check that both the delay and the next call fit. Would 550 milliseconds cover the sequence above?
+
+<details>
+<summary>Trace the deadline before the third call</summary>
+
+The timeout consumes 100. Wait 100, then the second call ends at 300. A 200-millisecond wait and another 100-millisecond call would end at 600. With only 550 available, return immediately at 300. At a budget of exactly 600 the simulated call can finish within the allowance.
+
+Day 26 rejects incoming events at the cutoff. This exercise uses an inclusive cost budget for planned work. Define the actual timer boundary explicitly when combining them.
+
+</details>
+
+## Adjust for a live service
+
+Real calls have unknown durations. Limit each wait by the remaining deadline. If the server sends Retry-After, account for that delay or date before scheduling another attempt. Add randomized waiting, called jitter, so many clients do not all retry together.
+
+Here a 200 ends the connection attempt successfully. Tomorrow you will check what happened inside that response before accepting the answer.

@@ -57,6 +57,13 @@ test("all published Python examples run", () => {
     "C review uncertain\nB review missing\nD review extra\nE review invalid\nA billing accepted\nreview minutes 8",
     "majority 4 / 10 invalid 0 reviews 0 misses {'billing': 0, 'access': 3, 'unknown': 3}\nrules 6 / 10 invalid 0 reviews 7 misses {'billing': 2, 'access': 2, 'unknown': 0}\nreplay 6 / 10 invalid 3 reviews 5 misses {'billing': 3, 'access': 0, 'unknown': 1}",
     "v2 4 / 5\nv3 3 / 5\nC regression unknown unknown access\nE still wrong unknown billing billing",
+    "A ['system', 'user', 'assistant', 'user'] Order 7 is at Café Luna.\nB ['system', 'user', 'assistant', 'user'] Train 8 is at platform 3.\nnew ['system', 'user'] Use only this chat. Ask if unsure.",
+    "Where is it? (['account details', 'order at Café Luna'], 34)\n([], 0)",
+    "'Café' False\n' Luna' False\n'.' True\nCafé Luna.",
+    "pending\nstreaming 'Caf\\xe9'\nfailed 'Caf\\xe9'\npending\nstreaming 'Caf\\xe9'\ncomplete 'Caf\\xe9 Luna.'\nsaved 1",
+    "reader closed\ncancelled\nstale 1\nexpired 2\ndraft Café",
+    "('ok', 3, 600)\n('stop', 1, 100)\n('exhausted', 3, 600)\n('deadline', 2, 300)",
+    "failed: partial record 'Café'\nfailed: deadline 'Café'\ncomplete 'Café Luna.'\n[('Where is it?', 'Café Luna.')]",
   ];
   assert.deepEqual(
     labs.map((l) =>
@@ -83,4 +90,53 @@ test("a tied score can hide a regression and missing IDs stop grading", () => {
   assert.equal(run('v3["E"] = "unknown"').trim(),
     "v2 4 / 5\nv3 4 / 5\nC regression unknown unknown access\nE fix unknown billing unknown");
   assert.throws(() => run('del v3["D"]'), /check run IDs/);
+});
+
+function checkLab(day, assertions) {
+  execFileSync("python3", ["-c", labs[day - 1].code + "\n" + assertions], {
+    timeout: 5000,
+  });
+}
+
+test("history stays isolated and only complete turns fit the budget", () => {
+  checkLab(22, `
+sessions["A"].append(("Correction", "Gate 4"))
+assert len(messages("A", question)) == len(messages("A", question)) == 6
+assert "Gate 4" not in str(messages("B", question))
+assert len(messages("new", question)) == 2`);
+  checkLab(23, `
+assert trim(history, 104)[1] == 0
+assert trim(history, 465) == ([], 239)
+assert trim(history, 364, reply=300)[0] == ["order at Café Luna"]
+assert trim(history, 365, reply=300)[0] == []
+try:
+    trim(history, 705)
+except ValueError as error:
+    assert str(error) == "shorten question"
+else:
+    raise AssertionError("oversized question accepted")`);
+});
+
+test("all byte splits produce the same events and failed drafts stay provisional", () => {
+  checkLab(24, `
+for i in range(len(wire) + 1):
+    assert list(events([wire[:i], wire[i:]])) == [
+        ("Café", False), (" Luna", False), (".", True)]
+assert list(events([wire[i:i+1] for i in range(len(wire))])) == list(events([wire]))`);
+  checkLab(25, `
+assert display([]) is None
+assert display([("partial", False)]) is None
+assert history == ["Café Luna."]`);
+  checkLab(27, `
+assert fetch(["timeout", 503, 200], 599) == ("deadline", 2, 300)
+assert fetch(["timeout", 503, 200], 600) == ("ok", 3, 600)
+assert fetch([401, 200]) == ("stop", 1, 100)`);
+  checkLab(28, String.raw`
+assert replay([(5, first)]) == ("failed: missing done", "Café")
+assert replay([(5, first), (50, last)]) == ("failed: deadline", "Café")
+assert replay([(5, first), (49, last)]) == ("complete", "Café Luna.")
+assert replay([(5, first + b'{"error":"busy"}\n')]) == ("failed: busy", "Café")
+limited = b'{"message":{"content":""},"done":true,"done_reason":"length"}\n'
+assert replay([(5, limited)])[0] == "failed: unfinished generation"
+assert history == [(question, "Café Luna.")]`);
 });

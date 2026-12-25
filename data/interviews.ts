@@ -114,4 +114,39 @@ export const interviews = [
     "Inspect the two decisions by ID and compare the cost of each mistake. Preserve both cases, check for unrelated request changes and test on fresh examples before rollout. If risks and results tie, keep the simpler prompt.",
     "A paired comparison exposes failures that an aggregate score can hide.",
   ],
+  [
+    "A customer sees another person’s pickup location. How would you investigate?",
+    "Reproduce the request with two synthetic sessions and inspect the exact outgoing roles and IDs. Check for shared lists, cache keys and missing ownership checks before blaming generation. Verify that a fresh chat gets no prior turns.",
+    "Build each request from the authorized session’s completed turns and one pending question.",
+  ],
+  [
+    "A long receipt pushes the location out of the prompt. Would you summarize the history?",
+    "First preserve required instructions and the question. For a precise location I would retain a verified current order record or ask for clarification. Summaries save space but can lose corrections. Count the formatted request again before sending.",
+    "A context budget controls size. Check separately whether the retained turns still support an answer.",
+  ],
+  [
+    "The chat works locally but intermittently fails to parse behind a proxy. Which test would you write?",
+    "Replay the same raw bytes split at each position, including inside an accented letter, and combine several lines in one read. Check that all partitions yield the same events. Then truncate a frame and require an explicit error.",
+    "Frame bytes into complete records before decoding and verify a terminal event.",
+  ],
+  [
+    "Customers see repeated prefixes such as CaCaCafé. Where would you look?",
+    "Compare the incoming fragments with the view updates. Append each delta once to a draft. If the view receives cumulative snapshots, replace the displayed text each time. Check the saved answer separately.",
+    "Render one evolving draft and save one accepted answer.",
+  ],
+  [
+    "The Stop button clears the screen but text comes back. How would you fix it?",
+    "Invalidate the current request ID immediately, cancel the reader and close its response during cleanup. Check the ID again at the point of display. Test with an old callback arriving after a new request starts.",
+    "Cancellation frees local resources and an ownership check protects the next draft.",
+  ],
+  [
+    "A thousand clients receive a 503 together. What happens if all retry after exactly 100 ms?",
+    "They can overload the service together again. Spread retries with random jitter, respect the server’s minimum wait, cap attempts and stop when the remaining deadline cannot cover another call. Confirm the operation is safe to repeat.",
+    "Retry selected transient failures only within a shared time and attempt budget.",
+  ],
+  [
+    "HTTP returned 200 but the user saw half an answer. What evidence would distinguish a timeout from a server error?",
+    "Check the last complete event, any in-stream error, elapsed time and local cancellation reason for that attempt. A missing terminal event alone does not identify the cause. Reproduce both failures and verify that neither writes a completed turn.",
+    "A successful connection can still carry a failed generation. Keep each attempt separate until completion.",
+  ],
 ];

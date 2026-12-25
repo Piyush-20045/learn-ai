@@ -1,0 +1,24 @@
+## What should the user see while waiting?
+
+A customer sees “Café” and the connection drops. Erasing the word hides what happened. Saving it as the complete location could mislead the next turn. Keep two separate things in your client, a visible **draft** and a history of accepted answers.
+
+## Draw one answer in stages
+
+Start pending. Each fragment, also called a delta, extends the current draft. Display the updated draft while streaming. On successful completion, return the answer for storage. If the fixture runs out of fragments first, show failed and return Python’s None.
+
+The terminal prints each snapshot on a separate line so you can inspect the transitions. Flushing asks Python to write immediately. The example uses ascii to show control characters as escapes. It also escapes accented letters for display. The original string stays intact.
+
+<details>
+<summary>Two attempts both begin with Café. How many replies should be saved?</summary>
+
+The first attempt ends without completion. You see a failed snapshot and save nothing. The second begins with an empty draft, receives “Café” and “ Luna.”, and succeeds. The history contains one string. Inspect it with print to see the original accent.
+
+If your output says “CaféCafé Luna.”, check whether you appended the entire second snapshot to the first. Append only new fragments.
+
+</details>
+
+## Move the idea into a chat window
+
+Use one text element per attempt and replace its text with each snapshot. Render model text as plain text. Show the status separately so a failed answer remains recognizable. For very frequent fragments, batch screen updates to reduce redraws.
+
+Today’s list simulates normal completion and early exhaustion. Day 24’s parser can also raise an exception. The developer challenge connects those paths, and Day 28 tests them together.

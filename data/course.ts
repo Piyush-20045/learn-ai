@@ -76,6 +76,11 @@ const references: [number, string, string][] = [
     "Ollama \u00b7 Context length",
     "https://docs.ollama.com/context-length",
   ],
+  [24, "Ollama · Streaming API", "https://docs.ollama.com/api/streaming"],
+  [25, "Python · Printing and flushing", "https://docs.python.org/3/library/functions.html#print"],
+  [26, "Python · Task cancellation", "https://docs.python.org/3/library/asyncio-task.html"],
+  [27, "HTTP · Retry-After", "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3"],
+  [28, "Ollama · Stream errors", "https://docs.ollama.com/api/errors"],
   [
     29,
     "Ollama \u00b7 Streaming",
@@ -331,7 +336,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 21 ? "Published" : "Planned",
+    status: day <= 28 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

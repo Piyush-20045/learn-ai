@@ -1,0 +1,43 @@
+## A successful request with half an answer
+
+The support team reports a location appearing twice after a retry. The HTTP status was 200. That tells you the response started successfully. Ollama can still send an [error inside the stream](https://docs.ollama.com/api/errors), or the connection can close before completion.
+
+Replay three attempts at “Where is it?” using Day 24’s decoder. Each schedule pairs elapsed milliseconds with bytes. The clock is simulated. The first response loses its last four bytes. The second finishes at 60 milliseconds against a 50-millisecond deadline. The user explicitly starts a third attempt.
+
+## Predict the saved conversation
+
+Write down the last visible draft, failure reason and number of saved pairs after each attempt. Which two attempts look identical to the customer?
+
+<details>
+<summary>Compare the observations with the underlying events</summary>
+
+Both failures display “Café”. The first leaves bytes without a complete final line. The second has a valid last line that arrived too late. History is still empty. The third starts fresh and saves “Where is it?” with “Café Luna.” exactly once.
+
+If your first attempt saved an answer, inspect where you write history. If the final answer starts “CaféCafé”, inspect where you reset the draft.
+
+</details>
+
+## Choose a recovery policy
+
+Keep completed pairs unchanged. Show a failed draft separately and offer a restart. A new generation might phrase the answer differently. Trimming a matching prefix by character count could delete useful text. Without a reliable resume protocol, replace the failed draft.
+
+This replay handles one pending question and stops after its first success. A live application also needs a timer during silence and a check that the finishing attempt still owns the turn.
+
+## Weekly mock interview
+
+Close the code. Take three minutes to sketch a path from the customer’s question to saved history. Your interviewer interrupts twice. “The server returned 200. Why did we lose text?” Then “What if the cancelled answer arrives after the retry?”
+
+<details>
+<summary>Score your design out of five</summary>
+
+Award one point for each decision you can explain using a concrete example.
+
+- Select the customer’s history and reserve output space before sending.
+- Buffer complete lines so the accent survives a split read.
+- Distinguish a partial line, a server error and a local deadline.
+- Retire the old request ID and replace its draft on explicit restart.
+- Save one pair only after the active attempt succeeds.
+
+Repeat your weakest explanation aloud. Save the three traces as acceptance tests for the Day 29 chatbot.
+
+</details>
