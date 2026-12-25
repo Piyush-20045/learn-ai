@@ -11,3 +11,16 @@ Try printing the payload before parsing it. You should recognize the same data w
 ## Catch a duplicate
 
 A set keeps each distinct value once. If three tickets have IDs 1, 2 and 2, the set contains two IDs. Build the original list with `ids = [row["id"] for row in restored]` and compare the counts. Report duplicate records before deciding which copy is authoritative.
+
+## Follow one record across the boundary
+
+Imagine you need the second ticket’s message. Before running the example, decide which of `tickets`, `payload` and `restored` you can look up by position and then by field name.
+
+<details>
+<summary>Inspect the lookup and a duplicate</summary>
+
+Positions start at zero. Both `tickets[1]["text"]` and `restored[1]["text"]` return `"login"`. The serialized payload is a string, so `payload[1]` gives a single character. If a lookup fails, inspect `type(payload)` before changing the index.
+
+Give a third ticket the ID 2. Comparing the original list length with the set length detects the collision even when the two messages differ. Keep both records until you can determine why the ID was reused.
+
+</details>

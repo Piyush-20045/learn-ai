@@ -9,3 +9,24 @@ The list comprehension loops over input and expected label pairs. It keeps only 
 ## Teach it back
 
 Explain to a teammate which behavior came from rules, which came from data and which cases are still uncertain. Try “I do not need a refund”. A keyword rule misses the negation. Record this limitation for the model comparison in week three.
+
+## Checkpoint · account for every input
+
+Save the following five lines as **tickets.jsonl** beside your script. The broken final record is intentional. For this exercise, a blank message is invalid and a readable message with no matching rule is valid.
+
+<pre className="overflow-auto rounded-lg border p-4 text-sm"><code>{`{"text":"RESET password"}
+{"text":"money back"}
+{"text":"hello"}
+{"text":"   "}
+{`}</code></pre>
+
+Work in three passes. First print the line numbers and validation results. Then route only accepted messages. Finally compare your predictions against a separate answer list. Keep the line numbers so you can find any disagreement.
+
+<details>
+<summary>Check your report before moving on</summary>
+
+Lines 1–3 should produce `access`, `billing` and `unknown`. Line 4 fails field validation and line 5 fails JSON parsing. Five inputs equal three routed tickets plus two rejections.
+
+With all three labels correct, accuracy on accepted records is 3/3 and input coverage is 3/5. Reporting only 100% hides the two records that received no prediction. Now replace “money back” with “reverse my charge” and keep its expected label. If the rule misses it, save that example for Week 3.
+
+</details>

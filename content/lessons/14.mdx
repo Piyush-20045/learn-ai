@@ -17,3 +17,22 @@ This one-label exercise caps generation at 64 tokens and requests a short contex
 During a local run, a short prompt asking for a label followed by “Refund please” produced a refusal to process a payment. The service returned HTTP 200. The classifier still failed. A second run returned “billing for refund requests”. That is understandable to a person but fails an exact label check.
 
 The example previews Day 18’s structured outputs. The **format** object specifies the allowed response shape. Its **enum** restricts the label to two choices. Parse the HTTP envelope first and the JSON text inside **content** second. A permitted label can still be incorrect. For ambiguous tickets, introduce an unknown label before using the classifier in a real queue. See [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs).
+
+## Week 2 checkpoint · grade a replay
+
+Use these three synthetic cases. Each line holds the ticket, its human label and the label returned by a simulated model. Only the first field belongs in a live prompt.
+
+<pre className="overflow-auto rounded-lg border p-4 text-sm"><code>{`Refund my order       | billing | billing
+I cannot log in       | access  | access
+Something went wrong  | unknown | billing`}</code></pre>
+
+Turn each simulated label into a response using the replay branch. Day 13’s parser expects bytes, so encode the outer object with `json.dumps(data).encode()`. Pass those bytes and status 200 to `parse`. The returned text contains the inner JSON. Decode it once and compare its label with the human answer.
+
+<details>
+<summary>Explain the miss before changing the prompt</summary>
+
+All three responses pass the two-label contract. Two agree with the human labels, so accuracy is 2/3. The third ticket lacks enough context for either queue. Even a perfect model following the current contract cannot return the expected answer.
+
+For Week 3, propose when to use `unknown`, update the allowed values and the application validator together, and write a fresh ambiguous ticket. Keep replay and live results separate. Replaying three chosen labels demonstrates that the grader works.
+
+</details>

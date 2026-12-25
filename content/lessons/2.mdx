@@ -11,3 +11,16 @@ An **assert** checks that a condition is true during a normal development run. W
 ## Try a boundary case
 
 Whitespace alone splits into an empty list. Joining that list gives an empty string. Test the cleaned value before keyword matching so a blank request can go to manual review. If a support reference is case sensitive, lowercase only the message used for comparison.
+
+## Trace a function call
+
+A ticket has reference `Ab9` and message `"  RESET   Password "`. Which field should go into `normalize`? Predict what you would see if you printed the result after each operation.
+
+<details>
+<summary>Compare your intermediate values</summary>
+
+Lowercasing produces `"  reset   password "`. Splitting gives the list `["reset", "password"]`. Joining inserts one space between adjacent items and produces `"reset password"`. The reference stays `Ab9`.
+
+If the terminal displays the right words but the caller receives `None`, look for a missing `return`. Printing shows a value to you. Returning makes it available to the next function. Test the result with `assert normalize("  RESET   Password ") == "reset password"`.
+
+</details>

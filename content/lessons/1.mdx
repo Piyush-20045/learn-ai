@@ -11,3 +11,16 @@ Before running, predict what happens with “REFUND”. Python compares the exac
 ## Where rules fail
 
 “I do not want a refund” contains the keyword. Our rule can suggest a queue but cannot infer the customer's intent reliably. Keep examples like this for comparison when you introduce models.
+
+## Predict the branch
+
+Replace the ticket with `"Refund please"`. Before you run it, write down the values of `ticket`, `needs_billing` and `label`. Which of those three would you inspect if a customer landed in the wrong queue?
+
+<details>
+<summary>Trace the three values</summary>
+
+The original string stays `"Refund please"`. The temporary lowercase copy contains `"refund"`, so the condition becomes `True`. Python runs the indented line under `if` and skips the `else` block. The final label is `"billing"`.
+
+Try `"Money back please"` before adding the second rule. For each phrase, write a complete membership check on its own side of `or`. A bare nonempty string such as `"money back"` would make every request pass. Test `"Hello"` to catch that bug.
+
+</details>

@@ -7,3 +7,16 @@ A parser answers whether the bytes describe JSON. Your application decides wheth
 Handle the specific parsing error next to the operation that can raise it. **continue** moves to the next line. For parsed objects, test both type and content before calling string methods. Write a reason and a line number so a data owner can correct the export without exposing private messages in logs.
 
 A catch-all handler would also swallow programmer errors. A missing file should stop this batch and alert the operator.
+
+## Decide which check failed
+
+The export contains `null`, then `{"text": 42}`, then `{"text": "refund"}`. Predict whether the parser succeeds for each row. Which ones can the router safely normalize?
+
+<details>
+<summary>Trace the validation order</summary>
+
+All three are valid JSON. The first becomes Python’s `None`, so there is no dictionary to read. The second is a dictionary, but its text is an integer. Only the third passes both checks.
+
+Python evaluates `and` from left to right. When the type check fails it skips `text.strip()`. Reversing those checks can raise an exception before the router reaches the refund. Add a row containing just `{` to see a syntax error instead.
+
+</details>

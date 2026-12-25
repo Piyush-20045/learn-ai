@@ -7,3 +7,16 @@ Given “Your refund takes”, a decoder produces one score per possible next to
 For a positive temperature, divide scores by temperature before softmax. Lower temperatures concentrate probability on the highest scores. Higher temperatures make alternatives more competitive. Use an explicit maximum for greedy selection to avoid dividing by zero.
 
 Imagine the policy says ten days but the highest score favors five. Making the distribution sharper reinforces that mistake. In a support system, check the claim against a current policy before displaying it.
+
+## Same calculation, different meaning
+
+Yesterday softmax decided how much each visible position contributed to a representation. Here it distributes probability across possible next tokens. If you double the temperature, does the most likely token change? Could a sampled answer change?
+
+<details>
+<summary>Compare ranking with sampling</summary>
+
+Dividing every logit by the same positive number preserves their order. With scores 3, 2 and 1, “five” stays first. At temperature 2 it gets about 50.6% of the probability, leaving roughly 49.4% for the other choices combined. A sample can pick one of those alternatives.
+
+Keep the policy fixed at ten days. If you swap the top logits you have changed the model scores in this simulation. Record that separately from the effect of temperature.
+
+</details>

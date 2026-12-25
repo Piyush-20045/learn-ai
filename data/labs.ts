@@ -115,11 +115,11 @@ export const labs = [
   {
     code: 'def route(text):\n    clean = " ".join(text.lower().split())\n    if "refund" in clean:\n        return "billing"\n    return "unknown"\n\ncases = [("REFUND", "billing"), ("money back", "billing"),\n         ("hello", "unknown")]\nmisses = [(x, y) for x, y in cases if route(x) != y]\nprint(misses)',
     exercise:
-      "Create a clean environment with python3 -m venv .venv (Windows: py -m venv .venv). Run the script with .venv/bin/python or .venv\\Scripts\\python.exe. Parse five JSON lines with Day 5 validation. Add money back and password reset rules. Keep invalid rows out of scoring.",
+      "Create a clean environment with python3 -m venv .venv (Windows: py -m venv .venv). Run the script with .venv/bin/python or .venv\\Scripts\\python.exe. Read tickets.jsonl using Day 4’s loop and Day 5’s validation. Recognize money back, reset password and password reset. Keep invalid rows out of scoring.",
     stretch:
-      "Compare against a majority baseline fitted on separate examples. Document the cost of conflicting requests.",
+      "Add a message containing both refund and reset password. Define a manual review rule and test that reversing the phrase order gives the same decision.",
     verify:
-      "The starter misses money back. After your change expect [] on the original examples. Check five fresh lines with texts RESET password, money back, hello, blank and one broken JSON record. Expect access, billing, unknown and two rejections. Test a new paraphrase and explain its result.",
+      "The starter misses money back. After your change expect [] on the original examples. Run the five supplied records. Expect access, billing, unknown and two rejections. Test a new paraphrase and explain its result.",
     questions: [
       [
         "Why keep the original failure after fixing it?",
@@ -153,11 +153,11 @@ export const labs = [
   {
     code: 'pairs = [("billing","billing"), ("access","billing"),\n         ("access","access"), ("billing","unknown")]\ncorrect = sum(actual == guess for actual, guess in pairs)\nfp = sum(a != "billing" and g == "billing" for a, g in pairs)\nprint(correct / len(pairs), fp)',
     exercise:
-      "Count false negatives for billing and compute precision and recall. Fix only the access ticket sent to billing and run both versions.",
+      "Count false negatives for billing and compute precision and recall. Simulate correcting one false alarm and then one miss. Compare accuracy and staff time for both versions.",
     stretch:
       "Compare accuracy with the Day 8 majority predictor and explain the error cost.",
     verify:
-      "Initially accuracy is 0.5 with one false positive and one false negative. The fix raises accuracy to 0.75 and removes the false positive.",
+      "Initially accuracy is 0.5 with one false positive and one false negative. Either fix raises accuracy to 0.75. The false alarm fix saves two minutes and the missed ticket fix saves ten.",
     questions: [
       [
         "Is a missed billing request a false positive for billing?",
@@ -248,7 +248,7 @@ export const labs = [
   {
     code: 'import json, os\nfrom urllib.request import Request, urlopen\nmodel = os.getenv("OLLAMA_MODEL")\npayload = {"model":model, "stream":False, "think":False,\n           "format":{"type":"object","properties":{"label":{"type":"string",\n               "enum":["billing","access"]}},"required":["label"],\n               "additionalProperties":False},\n           "options":{"temperature":0,"num_predict":64,"num_ctx":2048}, "messages":[\n    {"role":"user","content":"Classify the ticket. Allowed labels are billing and access. Return only JSON. Example: invoice missing -> billing. Password reset -> access. Classify: I need a refund on order 42."}]}\nif model:\n    req = Request("http://127.0.0.1:11434/api/chat",\n                  data=json.dumps(payload).encode(),\n                  headers={"Content-Type":"application/json"})\n    with urlopen(req, timeout=120) as response:\n        data = json.load(response)\nelse:\n    data = {"message":{"content":json.dumps({"label":"billing"})}}\nresult = json.loads(data["message"]["content"])\nlabel = result["label"]\nif label not in ("billing", "access"):\n    raise ValueError(f"Unexpected label: {label!r}")\nprint("live" if model else "replay", label, label == "billing")',
     exercise:
-      "Reuse Day 13’s parser. Add fixtures for login, refund and an ambiguous ticket. Separate recorded answers from expected labels and score the batch.",
+      "Reuse Day 13’s parser on the three supplied replay cases. Separate recorded answers from expected labels and score the batch.",
     stretch:
       "Time two local requests with perf_counter if available. Otherwise simulate a timeout and a missing message with unittest.mock.",
     verify:

@@ -11,3 +11,16 @@ Imagine a team with no model budget. Its first prediction is always the most fre
 Training estimates parameters from examples. Inference uses the fitted parameters. A language model has many parameters, but the distinction still matters. Adding examples to a chat changes the request context without automatically retraining the model.
 
 Here the predictor ignores the ticket text. That is deliberate. If your future model cannot beat this simple baseline on relevant measures, inspect the examples and errors before adding complexity.
+
+## Separate the two experiments
+
+Print `Counter(train).most_common(1)` before unpacking it. Predict the output. Then append two more access labels to the training list **after** assigning `fitted`. Will a new prediction change immediately?
+
+<details>
+<summary>Follow the fitted value</summary>
+
+The original result is `[("billing", 2)]`. The first index selects the pair and the next selects its label. Appending labels changes the list, while the previously computed string stays `"billing"`. Run the fitting line again to count three access examples and two billing examples.
+
+On the three accepted Day 7 tickets, each class occurs once. A constant prediction of billing gets one right. This gives you a comparison point, but three examples are too few to estimate deployment performance.
+
+</details>

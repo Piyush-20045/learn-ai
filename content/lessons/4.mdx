@@ -7,3 +7,16 @@ A support export can be much larger than memory. JSON Lines puts one complete JS
 The example writes two synthetic tickets in a temporary folder that Python removes afterward. A **with** block closes the file even when an exception occurs. UTF-8 keeps accented names readable across machines. **enumerate** starts at one here so a colleague can locate the same line in an editor.
 
 An ordinary JSON array can span several lines. Check the format before parsing. A single unusually large line still consumes memory.
+
+## Locate a bad row
+
+An operator says the second ticket is on line 3. Insert one blank line between the records in the example. Predict both the line number and the number of parsed tickets at the end.
+
+<details>
+<summary>Why the two counters differ</summary>
+
+`enumerate` counts physical lines, including blank ones. Inside the loop, check `if not line.strip():` and put an indented `continue` below it before calling the parser. Increase your separate record count only after parsing succeeds.
+
+You read three lines and parsed two tickets. Filtering blank lines before numbering would point the operator to the wrong place. If you see a JSON decoding error on line 2, check where you placed the blank-line guard.
+
+</details>

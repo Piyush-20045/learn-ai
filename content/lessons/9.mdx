@@ -11,3 +11,16 @@ Precision asks how many predicted billing tickets really belong there. Recall as
 ## Work through the billing queue
 
 Of two predicted billing tickets, one belongs there. Precision is 1/2. Of two actual billing tickets, one was found. Recall is also 1/2. Correcting the false alarm leaves one correct prediction out of one, so precision becomes 1. Recall stays at 1/2 because the missed ticket is still missing. If there are no predictions, report precision as undefined or state your chosen convention explicitly.
+
+## Choose the more useful fix
+
+Suppose a false alarm costs two minutes of staff time and a missed billing ticket costs ten. You have time to correct either the second or fourth prediction in the starter. Which change saves more time?
+
+<details>
+<summary>Compare the two outcomes</summary>
+
+Both corrections raise accuracy from 2/4 to 3/4. Fixing the false alarm saves two minutes and leaves the ten-minute miss. Fixing the miss saves ten minutes and leaves the two-minute false alarm. With these assumptions, choose the fourth prediction.
+
+Label this as a simulation. To evaluate an actual improvement, change the router, freeze it and score it on fresh tickets. Editing the predictions by hand only estimates the value of a fix.
+
+</details>

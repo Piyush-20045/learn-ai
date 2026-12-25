@@ -7,3 +7,16 @@ A keyword matcher sends “refundable” to billing because the substring “ref
 A TestCase groups checks. The loader finds methods starting with **test**. Each **assertEqual** compares an actual result with an expected value. The runner reports failures and exits unsuccessfully when a check fails. This lets a build system detect a regression automatically.
 
 Splitting on whitespace fixes one false positive but misses “refund!” with punctuation. Keep punctuation as a separate test so the next change has a clear goal.
+
+## Choose a rule before fixing it
+
+For this router, `refund!` should match, while `refundable` and `pre!refund` should stay unknown. Would removing every exclamation mark solve the problem? What would happen if you replaced every mark with a space?
+
+<details>
+<summary>Compare two fixes</summary>
+
+Replacing punctuation with a space splits `pre!refund` into two words and creates a false match. Removing every mark joins the letters in `re!fund` and creates another false match. Keep both strings as tests.
+
+One narrow option is to call `word.rstrip("!")` on each whitespace-separated word. That handles trailing exclamation marks. A trailing question mark still fails. Decide whether to expand the rule by examining real examples.
+
+</details>

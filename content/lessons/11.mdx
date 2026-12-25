@@ -7,3 +7,16 @@ In “My parcel arrived damaged. Replace it”, the last token needs context to 
 The example uses two-dimensional keys and single-number values for easy arithmetic. Divide each dot product by the square root of the key dimension to moderate its scale. Softmax converts the scores to positive weights summing to one. Subtracting the largest score before exponentiating prevents overflow without changing the proportions.
 
 The causal mask excludes later positions before normalization. A real decoder combines several heads, adds position information and uses feed-forward layers with residual connections and normalization. Stacking blocks builds contextual representations. A final projection yields vocabulary scores. Attention weights alone do not establish what caused a prediction.
+
+## Reconstruct the number on paper
+
+At position 1 the query is `[1, 0]`. The visible keys are `[1, 0]` and `[0, 1]`. Before running the example, decide whether the result should be closer to 10 or 2. Can the value 500 pull it outside that range?
+
+<details>
+<summary>Follow the scores through the weighted sum</summary>
+
+The two dot products are `1 × 1 + 0 × 0 = 1` and `1 × 0 + 0 × 1 = 0`. After dividing by the square root of two, the scores are about 0.707 and 0. Subtract the largest score and take exponentials to get about 1 and 0.493.
+
+Divide each by their sum to get weights near 0.67 and 0.33. The output is approximately `0.67 × 10 + 0.33 × 2 = 7.36`. The future key never entered the calculation. If the result approaches 500, inspect the slice that selects visible positions.
+
+</details>

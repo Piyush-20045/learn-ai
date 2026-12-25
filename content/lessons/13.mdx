@@ -7,3 +7,16 @@ A client sends a method, URL, headers and optional body. An HTTP POST to a chat 
 A timeout can occur without a response. An HTTP error carries a status. A successful response can still contain malformed JSON, a missing message or an incorrect prediction. Check each layer separately. A recorded response lets you test parsing without paying for inference.
 
 The example uses Ollama’s non-streaming chat format. Streaming requires a different parser because more than one JSON record can arrive.
+
+## Debug a convincing failure
+
+A synthetic login ticket receives HTTP 200 and the body `{"message":{"content":"billing"}}`. Should the parser reject it? Which part of your application can tell that the answer is wrong?
+
+<details>
+<summary>Trace the checks in order</summary>
+
+The status is successful, the body parses and the content is a string. A label validator also accepts billing because it is an allowed category. Only comparison with the expected label, access, reveals the task error. Keep that case for your evaluation report.
+
+When writing the three error tests, remember that `JSONDecodeError` is a subclass of `ValueError`. A broad exception check can pass for the wrong reason. Check the specific exception or message so you can tell malformed JSON from missing content.
+
+</details>

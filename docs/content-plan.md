@@ -1,0 +1,49 @@
+# AI/120 teaching plan
+
+Start here when working on the next batch. [The curriculum](../CURRICULUM.md) holds the day-by-day scope. This file tracks teaching gaps, decisions and the next handoff.
+
+## Audit of the first two weeks
+
+The original starters ran, but running them alone left several questions unanswered. Learners needed a way to predict behavior, inspect an intermediate result and diagnose a failure. Keep each explanation close to the code it describes.
+
+| Days | Teaching gap | Evidence the learner should produce |
+| --- | --- | --- |
+| 1–3 | Boolean conditions, return values and record identity were easy to copy without understanding | Trace two branches, preserve an ID and catch a duplicate |
+| 4–6 | File position, error categories and test failures were disconnected | Report a bad line, keep the next valid row and reproduce a defect |
+| 7 | The checkpoint assumed learners already knew how to combine five skills | Run five supplied records and account for every accepted and rejected row |
+| 8–10 | The baseline, error costs and context budget lacked decision tests | Defend a routing choice and handle a question that cannot fit |
+| 11–12 | A final score hid the arithmetic and the difference between attention and token selection | Reconstruct one weighted sum and explain a confident wrong answer |
+| 13–14 | Response parsing, model accuracy and replay were easy to confuse | Separate transport, shape and label errors, then grade three fixed responses |
+
+## Next batch
+
+**Days 15–17** — reuse Day 14’s three tickets. Write an explicit routing policy with an unknown category, separate instructions from ticket data, then add examples from a separate development set. Save the prompt, model tag, options and predictions. Compare changes case by case. Keep a fresh evaluation set aside for Day 20.
+
+**Days 18–19** — define a response schema. Break it with missing, extra and invalid fields. Distinguish a rejected response from a valid unknown label. Route failures to a human and explain the cost.
+
+**Days 20–21** — assemble the classifier. Compare against Day 7 rules and Day 8’s majority baseline on ten unseen tickets. Include per-class errors, one regression and a short mock interview. Publish the week after checking its parts together.
+
+## Later weeks
+
+| Days | Build in small groups | Weekly evidence |
+| --- | --- | --- |
+| 22–30 | History and context, streaming and cancellation, recovery and demo | Replay a broken stream without duplicating a reply |
+| 31–60 | Embeddings, SQL search, ingestion, grounded answers, retrieval evaluation | Compare rankings, trace a citation, diagnose a miss |
+| 61–90 | Tool contracts, state, MCP, orchestration, approval and retries | Replay a denied action and prove no duplicate write |
+| 91–120 | Graders, FastAPI, privacy, performance, deployment and capstone | Present a measured tradeoff, failure recovery and a reproducible demo |
+
+## How to work in small batches
+
+1. Pick two or three adjacent days. Read only their rows in the curriculum, the corresponding MDX, lab and interview entries, and the previous handoff. Reuse the same fixtures where they help.
+2. Write a decision the learner must make, a prediction before running code and a worked trace behind a disclosure. Give a new input that exposes a limitation. Include one debugging clue and a measurable success condition.
+3. Keep the exercise runnable with Python and offline examples. Separate live observations from replay. Check new technical claims against primary sources and open new links. Keep the two existing recall slots stable so older study histories stay meaningful.
+4. Run the affected snippets, compare expected output and try a failing case. At the weekly checkpoint run the course tests, lint, type checks and the production build. Check the rendered lesson and keyboard access.
+5. Before publishing new days, update the lesson imports, publication boundary, storage validation, dashboard and roadmap copy, tests and README together. Check a prior backup. Record the next day range, shared inputs and unresolved questions here.
+
+### Reusable request
+
+> Improve only the next batch in docs/content-plan.md. Read the relevant day sections and the previous handoff. Verify the examples and update the handoff. Report changed days, checks and the next batch in five lines.
+
+### Handoff
+
+Days 1–14 received the first teaching pass. Continue with Days 15–17. Carry forward the refund, login and ambiguous examples from Day 14. The two-label contract cannot represent uncertainty. Use that limitation to motivate Week 3.
