@@ -145,7 +145,7 @@ export function Reader({
       {lab && (
         <>
           <p className="sub">
-            10 min to read · 15 min to trace the example · 20 min to build and
+            10 min to read · 15 min to trace the example · {l.minutes - 40} min to build and
             verify · 15 min for recall and interview practice
           </p>
           <div className="lesson stack">{children}</div>

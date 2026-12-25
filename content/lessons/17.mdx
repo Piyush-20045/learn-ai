@@ -1,0 +1,35 @@
+## Could a teammate reconstruct your experiment?
+
+A ticket changed queues overnight. The team remembers using “the same prompt”. To investigate, you need the exact input sent to the model, the settings that shaped the response and the result that came back.
+
+Save a **run record** for each version and ticket. Include an ID, the ordered messages, model tag, generation settings, expected label and observed response. Keep the expected label outside the request. It belongs to the evaluation record.
+
+## Compare the inputs before blaming the model
+
+Start with the same ticket in both runs. Check the final user text, then the model and options, then the policy and examples. If several things changed, run a controlled comparison that changes just one.
+
+<details>
+<summary>What if both requests look identical?</summary>
+
+Check whether the same model tag now points to different weights. Compare the runtime version and chat template. For live experiments, record the model digest and runtime version alongside the request. Even with a fixed temperature, avoid promising byte-for-byte reproducibility across machines.
+
+A saved response lets you reproduce a grading decision exactly. Sending the request again measures a new generation.
+
+</details>
+
+## Make the record portable
+
+JSON Lines gives each run its own line. The starter writes synthetic records into a temporary directory and reads them back before cleanup. For your portfolio, save the file to a new named path, open it in exclusive creation mode and keep earlier runs for comparison. Use synthetic tickets so that the report is safe to share.
+
+## Investigate one regression
+
+We kept Day 16’s examples and prepended a mixed-request check to the policy. Before looking at the recorded responses, predict whether it will help E and whether it should affect C. In the code, `*case` unpacks a tuple into the ticket ID, text and expected answer.
+
+<details>
+<summary>Read the evidence like a reviewer</summary>
+
+In this local run, “Something went wrong” moved from unknown to access. The mixed request still went to billing. The new policy scored 3/5, down from 4/5. This is one model and five development cases. The log establishes what changed, but it cannot tell us why the model preferred access.
+
+Keep both failures as regression cases. Next, try a dedicated decision for messages that lack enough information. Do not spend the fresh Day 20 tickets tuning it.
+
+</details>

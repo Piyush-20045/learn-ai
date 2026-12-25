@@ -79,4 +79,19 @@ export const interviews = [
     "Compare cold and warm timings, queue delay, input size and output length before deciding whether to keep the model loaded.",
     "Keep replay tests reproducible and measure live inference independently.",
   ],
+  [
+    "Why add unknown when the product owner wants every ticket assigned?",
+    "A forced decision hides ambiguity. Define when to escalate, measure the review workload and compare it with the cost of misrouting.",
+    "Write the policy first. Separate the ticket from instructions and reserve the human answer for grading.",
+  ],
+  [
+    "Both prompts score 80%. Which one would you deploy?",
+    "Compare the individual errors and their costs. If the predictions match, keep the shorter candidate provisionally and test more boundary cases before release.",
+    "Examples cost context. Keep them when independent evaluation shows a useful change.",
+  ],
+  [
+    "A teammate reports a different result for the same prompt. What would you compare?",
+    "Compare the serialized requests, ordered examples, model digest and runtime, then the raw outputs and parser versions. Replay the stored output to isolate grading changes.",
+    "Version the exact request and save the observation so each change can be investigated.",
+  ],
 ];

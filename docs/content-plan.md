@@ -17,8 +17,6 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 15–17** — reuse Day 14’s three tickets. Write an explicit routing policy with an unknown category, separate instructions from ticket data, then add examples from a separate development set. Save the prompt, model tag, options and predictions. Compare changes case by case. Keep a fresh evaluation set aside for Day 20.
-
 **Days 18–19** — define a response schema. Break it with missing, extra and invalid fields. Distinguish a rejected response from a valid unknown label. Route failures to a human and explain the cost.
 
 **Days 20–21** — assemble the classifier. Compare against Day 7 rules and Day 8’s majority baseline on ten unseen tickets. Include per-class errors, one regression and a short mock interview. Publish the week after checking its parts together.
@@ -46,4 +44,6 @@ The original starters ran, but running them alone left several questions unanswe
 
 ### Handoff
 
-Days 1–14 received the first teaching pass. Continue with Days 15–17. Carry forward the refund, login and ambiguous examples from Day 14. The two-label contract cannot represent uncertainty. Use that limitation to motivate Week 3.
+Days 1–14 received the first teaching pass. Days 15–17 are published. Five synthetic tickets on local Qwen 3.5 2B scored 4/5 with the policy alone, 4/5 with two demonstrations and 3/5 with the priority instruction. These are development cases.
+
+Next, write Days 18–19. Reuse the shared routing policy and cases at the top of data/labs.ts. Case C lacks detail and E has two intents. Both should yield unknown. A schema can enforce allowed values while still accepting a wrong label. Compare a valid unknown with missing, extra or invalid fields. Keep ten unseen tickets for Day 20.

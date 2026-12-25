@@ -1,3 +1,31 @@
+const routingPolicy = `policy = (
+    "Classify the support ticket. Return one label only. "
+    "billing: refunds, invoices or charges. "
+    "access: trouble signing in or resetting a password. "
+    "unknown: unclear, unrelated or multiple intents."
+)
+cases = [
+    ("A", "Refund my order", "billing"),
+    ("B", "I cannot log in", "access"),
+    ("C", "Something went wrong", "unknown"),
+    ("D", "My card was charged twice", "billing"),
+    ("E", "I need a refund and cannot sign in", "unknown"),
+]
+
+def messages(text, examples=()):
+    chat = [{"role": "system", "content": policy}]
+    for example, answer in examples:
+        chat.append({"role": "user", "content": example})
+        chat.append({"role": "assistant", "content": answer})
+    chat.append({"role": "user", "content": text})
+    return chat
+`;
+const demonstrations = `examples = [
+    ("Can someone help?", "unknown"),
+    ("Reset my password and send an invoice", "unknown"),
+]
+`;
+
 export const labs = [
   {
     code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
@@ -262,6 +290,92 @@ export const labs = [
         "Why compare cold and warm requests?",
         "Loading weights can dominate the first request. A warm measurement alone can hide startup delays.",
       ],
+    ],
+  },
+  {
+    code: routingPolicy + `
+def rule(text):
+    text = text.lower()
+    if "refund" in text:
+        return "billing"
+    if "log in" in text:
+        return "access"
+    return "unknown"
+
+# Saved local responses, keyed by ticket ID
+saved = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
+for key, text, expected in cases:
+    chat = messages(text)
+    assert chat[-1]["content"] == text
+    print(key, expected, rule(text), saved[key])`,
+    exercise: "Read the columns as ID, expected, rule and saved prediction. Count matches for each approach. Inspect the messages for E. Add a mixed-intent guard to the rule before the refund branch, then test a reversed request.",
+    stretch: "Replace the saved lookup with Day 14’s local transport. Send messages(text) and request plain text without the old two-label format. Check the raw reply against the three allowed labels. Record any extra text as invalid.",
+    verify: "The original rule gets A, B and C right. The saved model also gets D right. Both miss E. Your new guard should route both orders of the mixed request to unknown. Editing the policy alone cannot change the saved predictions.",
+    questions: [
+      ["Where does the human answer belong?", "Keep it with the evaluator. Sending it in the current ticket leaks the answer and inflates the score."],
+      ["Why could the Day 14 schema prevent a correct answer?", "It permitted only billing and access. Adding unknown in a prompt cannot expand that contract by itself."],
+    ],
+  },
+  {
+    code: routingPolicy + "\n" + demonstrations + `
+before = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
+after = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
+scores = [0, 0]
+for key, text, expected in cases:
+    assert text not in {sample for sample, _ in examples}
+    assert len(messages(text, examples)) == 6
+    scores[0] += before[key] == expected
+    scores[1] += after[key] == expected
+    if before[key] != after[key]:
+        print(key, before[key], "->", after[key])
+print("correct", *scores, "out of", len(cases))`,
+    exercise: "Run the saved comparison. Then simulate a tradeoff by changing E to unknown and B to unknown in the after dictionary only. Identify the correction and the regression. Label the edited run as a simulation.",
+    stretch: "Run a live comparison with the same model and settings. Reverse just the two examples. Compare output by ID and record the extra input tokens when available.",
+    verify: "The recorded comparison prints no changes and scores 4 and 4. The simulation reports B and E as changes and still scores 4 and 4. B loses a correct access label while E gains a correct escalation.",
+    questions: [
+      ["What changes when you add a demonstration?", "The sequence of input tokens changes. The model uses that context during inference without updating its weights."],
+      ["Why keep demonstration tickets out of the evaluation set?", "Repeating a labeled example can reward copying. Separate tickets make it easier to see whether the boundary transfers."],
+    ],
+  },
+  {
+    code: routingPolicy + "\n" + demonstrations + `
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+priority = ("First check for two requests. If both billing and login help "
+            "are requested, return unknown. Otherwise classify one intent. ")
+v2 = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
+v3 = dict(A="billing", B="access", C="access", D="billing", E="billing")
+
+def record(version, key, text, expected):
+    chat = messages(text, examples)
+    if version == "v3":
+        chat[0]["content"] = priority + policy
+    request = dict(model="qwen3.5:2b", stream=False, think=False,
+                   options=dict(temperature=0, num_ctx=2048, num_predict=16),
+                   messages=chat)
+    observed = v2 if version == "v2" else v3
+    return dict(version=version, ticket=key, request=request,
+                expected=expected, response=observed[key])
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "runs.jsonl"
+    with path.open("x", encoding="utf-8") as log:
+        for case in cases:
+            for version in ("v2", "v3"):
+                print(json.dumps(record(version, *case)), file=log)
+    runs = [json.loads(line) for line in path.read_text().splitlines()]
+    for key, _, expected in cases:
+        a, b = [row for row in runs if row["ticket"] == key]
+        if a["response"] != b["response"]:
+            print(key, expected, a["response"], b["response"])`,
+    exercise: "Print the first and last messages for the changed ticket in each run. Compare the two settings dictionaries. Count correct labels by version and decide which version should advance.",
+    stretch: "Write to a fresh permanent file and load it in a second script. Reject missing or duplicate version and ticket pairs. Shuffle the lines and compare by version name instead of file order.",
+    verify: "Expect ten records. The only printed change is C unknown unknown access. The last user message and options match. The new instruction costs one correct answer and leaves E unresolved. Keep v2 over v3 for this comparison.",
+    questions: [
+      ["Why save the exact messages when you already have a version name?", "A name cannot reconstruct formatting, example order or the final ticket if the prompt builder changes."],
+      ["How can you isolate a scoring bug from a generation change?", "Pass the same saved replies through both graders. Any disagreement then comes from grading or reference data."],
     ],
   },
 ];

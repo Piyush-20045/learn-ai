@@ -1,0 +1,28 @@
+## Teach a boundary with examples
+
+A few-shot prompt includes a small set of completed examples before a new request. Our rule says “unclear or multiple intents”. Show what those words mean with two different messages. One lacks details. The other contains two actionable requests.
+
+Each example becomes a user message followed by the label as an assistant message. The model conditions its next response on the entire conversation. Its learned parameters stay fixed. Removing the examples on the next request removes that context.
+
+## Inspect the message order
+
+Yesterday’s request had two messages. Today we add two pairs. Count the messages yourself before running anything. Where should the final answer appear?
+
+<details>
+<summary>Check the count and the last role</summary>
+
+There are **six** input messages. The system policy is followed by two user and assistant pairs, then the new user ticket. The seventh message is the model response. If you accidentally append the correct answer for the final ticket, the experiment leaks the label.
+
+</details>
+
+## Look for regressions
+
+Suppose both prompts score four out of five. One might have fixed a refund and broken a login. Compare the predictions by ticket ID before comparing the totals. Call a change a **regression** when a previously correct case becomes incorrect.
+
+Both demonstrations use unknown. That makes them useful for testing ambiguity, but it may also encourage too many unknown predictions. Example choice and order can influence results. A useful follow-up is to change one example while holding the policy, model and evaluation tickets fixed.
+
+## What happened in the local run
+
+We ran the five synthetic tickets on Qwen 3.5 2B through Ollama. Both versions used temperature zero, a 2,048-token context, a 16-token reply limit and reasoning disabled. Both got four correct. Both routed the mixed request to billing. With no observed gain on these cases, the shorter prompt is a sensible candidate to keep testing.
+
+The two dictionaries below capture those responses. Editing the examples rebuilds the messages. To measure new behavior you must send the changed messages to a model. Editing the dictionaries tests the comparison logic.

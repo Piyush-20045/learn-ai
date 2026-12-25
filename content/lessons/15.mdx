@@ -1,0 +1,28 @@
+## What should happen to a mixed request?
+
+“I need a refund and cannot sign in.” Sending it to billing might resolve half the problem. Sending it to access might leave a charge unresolved. Assume our support team can assign only one queue and has a person available for triage. Under those constraints, we will send mixed requests to **unknown** for manual review.
+
+Yesterday’s two labels made that choice impossible. Today you will put the decision in writing before looking at a model response.
+
+## Build the request in layers
+
+A **system** message carries the routing rules. A **user** message holds the ticket to classify. Later you can add example conversations, where an **assistant** message shows the desired response to an earlier user message. The human label for the current ticket stays with the grader.
+
+The chat template converts the ordered messages into tokens with model-specific markers. Changing a role or moving a message can change the input even if every word stays the same. The roles help express intent. The application still has to check returned labels before acting on them.
+
+## Predict the baseline first
+
+The starter uses a simple rule that looks for “refund” before it checks login phrases. Predict which of A–E the rule will miss. The comparison uses saved responses, so you can run it without a model.
+
+<details>
+<summary>Trace the two tricky cases</summary>
+
+D describes a duplicate charge without saying “refund”. The rule falls through to unknown. E contains “refund”, so the first branch returns billing before the login condition runs. Reversing branch order would still miss the mixed intent.
+
+Inspect the final item in `messages(text)`. If the ticket includes its correct label, your grader is giving the answer away. If the policy is missing, inspect the first message.
+
+</details>
+
+## Keep the comparison fair
+
+These five examples are for development. Any change you make after seeing a miss can favor this small set. Keep ten fresh tickets untouched for Day 20. If a refund rule already works well, compare its speed and maintenance cost with the model before choosing what to deploy.
