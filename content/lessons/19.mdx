@@ -1,0 +1,30 @@
+## One queue, two different problems
+
+Ticket C says “Something went wrong.” A valid **unknown** response tells a reviewer to ask for more detail. If the model instead returns an empty object, the reviewer still needs the ticket, and the engineering team needs to know the integration failed.
+
+Mapping both to unknown erases that distinction. A broken parser could look like a sudden increase in vague customer requests.
+
+## Follow the decision path
+
+Start with the text in the chat response’s **message.content** field. Day 13 handled HTTP and the outer response. Here, parse the inner text once. A syntax error stops the check. Next verify the object, required field, extra keys and allowed label. Only a valid label reaches the routing policy.
+
+The helper returns a destination and a reason. This lets the application queue a ticket for a person and count failures separately. Record the ticket ID and reason for diagnosis. Avoid copying the whole customer message into error logs.
+
+## Predict the workload
+
+The example replays five responses. One is a valid unknown, one is missing a field, one has an extra key, one uses an unsupported label and one is valid billing. At two minutes per manual review, how much time will staff spend on this batch?
+
+<details>
+<summary>Calculate the cost and interpret it</summary>
+
+Four tickets go to review, taking eight minutes. Three have contract failures, costing six of those minutes. The other two minutes cover an intentional escalation. Track the two categories separately so you can see whether a parser fix reduces the right kind of work.
+
+The extra field in the example is harmless text. A strict contract catches unexpected changes early, but it also creates review work. If you choose to support a new field, version the contract and update both sides deliberately.
+
+</details>
+
+## Know when to retry
+
+A temporary connection failure may warrant a bounded retry. Repeating a request with the same incompatible schema can add delay and cost. A valid mixed request needs a human decision. Do not keep generating until one label happens to pass.
+
+For a live integration, also handle absent content and incomplete responses before this helper. Python’s [JSON decoder documentation](https://docs.python.org/3/library/json.html) explains the syntax errors used below.

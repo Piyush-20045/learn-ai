@@ -62,6 +62,8 @@ const references: [number, string, string][] = [
   [15, "Hugging Face · Chat templates", "https://huggingface.co/docs/transformers/chat_templating"],
   [16, "Zhao et al. · Few-shot classification", "https://arxiv.org/abs/2102.09690"],
   [17, "Ollama · Chat API", "https://docs.ollama.com/api/chat"],
+  [18, "Ollama · Structured outputs", "https://docs.ollama.com/capabilities/structured-outputs"],
+  [19, "JSON Schema · Objects", "https://json-schema.org/understanding-json-schema/reference/object"],
   [
     21,
     "Ollama \u00b7 Structured outputs",
@@ -328,7 +330,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 17 ? "Published" : "Planned",
+    status: day <= 19 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

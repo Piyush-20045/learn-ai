@@ -81,13 +81,13 @@ export default function Dashboard() {
             </div>
           ) : (
             <div>
-              <h2>Ready for structured outputs</h2>
+              <h2>Ready for your first project</h2>
               <p className="sub">
-                You’ve finished the published lessons on your path. Day 18
+                You’ve finished the published lessons on your path. Day 20
                 onward has self-study tasks on the roadmap.
               </p>
-              <Link className="link" href={href(18)}>
-                Explore Day 18 →
+              <Link className="link" href={href(20)}>
+                Explore Day 20 →
               </Link>
             </div>
           )}

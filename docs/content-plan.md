@@ -17,8 +17,6 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 18–19** — define a response schema. Break it with missing, extra and invalid fields. Distinguish a rejected response from a valid unknown label. Route failures to a human and explain the cost.
-
 **Days 20–21** — assemble the classifier. Compare against Day 7 rules and Day 8’s majority baseline on ten unseen tickets. Include per-class errors, one regression and a short mock interview. Publish the week after checking its parts together.
 
 ## Later weeks
@@ -46,4 +44,6 @@ The original starters ran, but running them alone left several questions unanswe
 
 Days 1–14 received the first teaching pass. Days 15–17 are published. Five synthetic tickets on local Qwen 3.5 2B scored 4/5 with the policy alone, 4/5 with two demonstrations and 3/5 with the priority instruction. These are development cases.
 
-Next, write Days 18–19. Reuse the shared routing policy and cases at the top of data/labs.ts. Case C lacks detail and E has two intents. Both should yield unknown. A schema can enforce allowed values while still accepting a wrong label. Compare a valid unknown with missing, extra or invalid fields. Keep ten unseen tickets for Day 20.
+Days 18–19 are published. The offline fixtures are synthetic. C is a valid unknown, D demonstrates a rejected label and E shows that schema validity cannot establish correctness. The fallback distinguishes uncertainty from malformed replies.
+
+Next, write Days 20–21. Reuse routingPolicy, labelContract and Day 19’s route function. Reserve ten new tickets for a single held-out comparison with the Day 7 and Day 8 baselines. Show accuracy, invalid replies, review workload and per-class misses separately. Finish with a mock interview about one regression. Verify the whole week and update the project milestone if needed.

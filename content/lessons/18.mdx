@@ -1,0 +1,30 @@
+## What does a valid answer guarantee?
+
+Ticket E asks for a refund and help signing in. Yesterday the model picked billing. Suppose we require the reply `{"label":"billing"}` to arrive as a JSON object. Would the routing mistake go away?
+
+The queue needs two guarantees. Software needs a predictable shape to read. The support team needs the right decision. A schema helps with the first. The human labels you kept outside the prompt let you measure the second.
+
+## Read the contract from the outside in
+
+The root **type** requires an object. Under **properties**, the label must be a string, and **enum** limits its value to billing, access or unknown. Day 14 allowed only two labels. Adding unknown makes it possible to defer a mixed request.
+
+Two more rules close gaps. **required** means the label must be present. **additionalProperties** set to false rejects extra keys. Without these rules, an empty object or an unexpected field could pass a schema that only describes the label.
+
+## Predict three outcomes
+
+For ticket E, classify each response as invalid, valid but wrong, or valid and correct. Try `{"label":"sales"}`, `{"label":"billing"}` and `{"label":"unknown"}`.
+
+<details>
+<summary>Trace the checks in order</summary>
+
+All three parse as JSON. Sales is outside the allowed set, so you stop before scoring it as a prediction. Billing passes the shape check but misses the mixed intent. Unknown passes and agrees with the reference answer.
+
+Look at the expression `set(value) == {"label"}` below. Iterating over a Python dictionary gives its keys. Exact equality checks that the key exists and that no other keys slipped in. The type guard runs first, so even a JSON array or null can be rejected safely.
+
+</details>
+
+## Connect the contract to Ollama
+
+The starter builds a request for each ticket and replays synthetic replies offline. For a live run, Day 14’s chat endpoint accepts the schema in **format**. The chat template still needs a clear policy for choosing a label. The server uses the schema to constrain output, while your client checks the returned content before routing.
+
+The small checker below handles only this one object shape. If you introduce optional fields or nested objects, use a JSON Schema validator and test its behavior against [the object rules](https://json-schema.org/understanding-json-schema/reference/object).

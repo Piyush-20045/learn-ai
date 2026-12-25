@@ -94,4 +94,14 @@ export const interviews = [
     "Compare the serialized requests, ordered examples, model digest and runtime, then the raw outputs and parser versions. Replay the stored output to isolate grading changes.",
     "Version the exact request and save the observation so each change can be investigated.",
   ],
+  [
+    "The API reports 100% schema compliance, but refunds reach the wrong queue. What would you inspect?",
+    "Compare valid predictions against human labels by category. Inspect mixed requests and the exact messages saved for those runs. Schema compliance measures shape, while the confusion counts show routing errors.",
+    "A schema defines acceptable responses. The routing policy and reference cases determine whether a response is useful.",
+  ],
+  [
+    "The review queue doubled after a model update. How would you isolate the cause?",
+    "Compare rates by reason and model version for similar traffic. Replay saved failures against the old parser. An increase in extra keys suggests a contract change, while valid unknown replies warrant a policy review.",
+    "Preserve the reason for every escalation so that human workload and integration failures can be measured independently.",
+  ],
 ];

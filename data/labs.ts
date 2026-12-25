@@ -26,6 +26,17 @@ const demonstrations = `examples = [
 ]
 `;
 
+const labelContract = `import json
+
+labels = ["billing", "access", "unknown"]
+schema = {
+    "type": "object",
+    "properties": {"label": {"type": "string", "enum": labels}},
+    "required": ["label"],
+    "additionalProperties": False,
+}
+`;
+
 export const labs = [
   {
     code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
@@ -376,6 +387,72 @@ with TemporaryDirectory() as folder:
     questions: [
       ["Why save the exact messages when you already have a version name?", "A name cannot reconstruct formatting, example order or the final ticket if the prompt builder changes."],
       ["How can you isolate a scoring bug from a generation change?", "Pass the same saved replies through both graders. Any disagreement then comes from grading or reference data."],
+    ],
+  },
+  {
+    code: labelContract + "\n" + routingPolicy + `
+policy = policy.replace("Return one label only.",
+                        "Return a JSON object with one label field.")
+# Synthetic responses for the five development tickets
+replay = dict(A="billing", B="access", C="unknown", D="sales", E="billing")
+for key, text, expected in cases:
+    request = dict(model="qwen3.5:2b", messages=messages(text),
+                   stream=False, format=schema)
+    raw = json.dumps({"label": replay[key]})
+    value = json.loads(raw)
+    valid = (isinstance(value, dict) and set(value) == {"label"}
+             and isinstance(value["label"], str) and value["label"] in labels)
+    if not valid:
+        print(key, "invalid")
+    else:
+        print(key, "correct" if value["label"] == expected else "wrong")`,
+    exercise: "Inspect request for E. Check that the human answer stays out of the final user message. Replace D’s reply with an empty object, then with a billing object containing an extra key. Finally fix D to billing and E to unknown. Record valid and correct counts separately.",
+    stretch: "Use Day 14’s HTTP client to send request and read the returned message content instead of using replay. Compare live and synthetic results separately. Save one valid but incorrect prediction if you find one.",
+    verify: "Initially four of five responses are valid and three are correct. D fails both malformed-object trials. E passes validation but misses the expected label. With both fixture repairs all five should pass. These are checks of your evaluator.",
+    questions: [
+      ["Why does declaring a property alone leave a gap?", "A property description governs the field when present. Listing it in required also rejects objects that omit it."],
+      ["Can a valid billing prediction still be wrong?", "Yes. Billing belongs to the enum, but ticket E has two intents and policy requires unknown. Compare the label with independent evidence."],
+    ],
+  },
+  {
+    code: labelContract + `
+def route(raw):
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        return "review", "syntax"
+    if not isinstance(value, dict):
+        return "review", "shape"
+    if "label" not in value:
+        return "review", "missing"
+    if set(value) != {"label"}:
+        return "review", "extra"
+    label = value["label"]
+    if label not in schema["properties"]["label"]["enum"]:
+        return "review", "invalid"
+    if label == "unknown":
+        return "review", "uncertain"
+    return label, "accepted"
+
+replies = {
+    "C": '{"label":"unknown"}',
+    "B": '{}',
+    "D": '{"label":"billing","note":"urgent"}',
+    "E": '{"label":"sales"}',
+    "A": '{"label":"billing"}',
+}
+reviews = 0
+for key, raw in replies.items():
+    destination, reason = route(raw)
+    print(key, destination, reason)
+    reviews += destination == "review"
+print("review minutes", reviews * 2)`,
+    exercise: "Add three responses to the dictionary using new IDs. Use a lone opening brace, JSON null and a label whose value is a number. Assert each reason. Count contract failures separately from valid escalations and calculate the review cost.",
+    stretch: "Change the accepted label for A to access. Explain why the validator still accepts it. Combine this function with Day 18’s reference labels and report wrong automated routes separately from human reviews.",
+    verify: "The first five reasons are uncertain, missing, extra, invalid and accepted. The new cases produce syntax, shape and invalid. After adding them, seven reviews cost 14 minutes. Six reviews come from invalid responses and one from uncertainty.",
+    questions: [
+      ["Why preserve an uncertainty reason separately from a parser failure?", "Both need review, but only the parser failure indicates a broken response contract. Combining them hides the cause of extra work."],
+      ["What should happen to an unexpected fourth label?", "Reject it before dispatch, queue the ticket for review and log the failure category. Never guess a default queue."],
     ],
   },
 ];

@@ -34,7 +34,7 @@ test("two months of intervals use local days", () => {
   assert.equal(nextReview(2, "Easy").step, 4);
   assert.equal(nextReview(2, "Hard").step, 1);
 });
-test("all seventeen Python examples run", () => {
+test("all nineteen Python examples run", () => {
   const expected = [
     "billing",
     "pay now",
@@ -53,6 +53,8 @@ test("all seventeen Python examples run", () => {
     "A billing billing billing\nB access access access\nC unknown unknown unknown\nD billing unknown billing\nE unknown billing billing",
     "correct 4 4 out of 5",
     "C unknown unknown access",
+    "A correct\nB correct\nC correct\nD invalid\nE wrong",
+    "C review uncertain\nB review missing\nD review extra\nE review invalid\nA billing accepted\nreview minutes 8",
   ];
   assert.deepEqual(
     labs.map((l) =>
