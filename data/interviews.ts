@@ -104,4 +104,14 @@ export const interviews = [
     "Compare rates by reason and model version for similar traffic. Replay saved failures against the old parser. An increase in extra keys suggests a contract change, while valid unknown replies warrant a policy review.",
     "Preserve the reason for every escalation so that human workload and integration failures can be measured independently.",
   ],
+  [
+    "A classifier gets six of seven valid replies right on ten tickets. Which accuracy would you show the team?",
+    "Report 6/10 across all tickets and three invalid replies. The conditional 6/7 helps diagnose label quality but hides the work caused by rejected replies. Count valid unknowns separately when planning manual review.",
+    "Keep every ticket in the denominator and measure the work handed to humans.",
+  ],
+  [
+    "A new policy fixes one mixed ticket and breaks one vague ticket. The total score holds steady. What do you do?",
+    "Inspect the two decisions by ID and compare the cost of each mistake. Preserve both cases, check for unrelated request changes and test on fresh examples before rollout. If risks and results tie, keep the simpler prompt.",
+    "A paired comparison exposes failures that an aggregate score can hide.",
+  ],
 ];

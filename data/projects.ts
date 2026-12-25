@@ -2,14 +2,14 @@ export const projects = [
   {
     day: 20,
     title: "Model API classifier",
-    outcome: "Route support tickets with a model, validate its output, and compare it with a rule-based baseline.",
+    outcome: "Route support tickets with a model, validate its output, and compare it with rules and a majority predictor.",
     skills: ["Model APIs", "Structured output", "Evaluation"],
     tasks: [
-      "Send a ticket through a chat API",
-      "Validate the label against a schema",
-      "Score ten examples",
+      "Send a ticket through the local chat API or replay a captured reply",
+      "Validate each reply and send invalid or uncertain cases to review",
+      "Score all three approaches on the same ten tickets",
     ],
-    test: "An invalid response goes to manual review. Report accuracy against your rule baseline.",
+    test: "Inject an invalid label and confirm it counts as a miss and a review. Report accuracy, invalid replies, reviews and misses by class.",
   },
   {
     day: 29,

@@ -20,6 +20,8 @@ import Day16 from "@/content/lessons/16.mdx";
 import Day17 from "@/content/lessons/17.mdx";
 import Day18 from "@/content/lessons/18.mdx";
 import Day19 from "@/content/lessons/19.mdx";
+import Day20 from "@/content/lessons/20.mdx";
+import Day21 from "@/content/lessons/21.mdx";
 const bodies = [
   One,
   Two,
@@ -40,6 +42,8 @@ const bodies = [
   Day17,
   Day18,
   Day19,
+  Day20,
+  Day21,
 ];
 export function generateStaticParams() {
   return lessons.map(({ slug }) => ({ slug }));

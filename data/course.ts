@@ -65,10 +65,11 @@ const references: [number, string, string][] = [
   [18, "Ollama · Structured outputs", "https://docs.ollama.com/capabilities/structured-outputs"],
   [19, "JSON Schema · Objects", "https://json-schema.org/understanding-json-schema/reference/object"],
   [
-    21,
+    20,
     "Ollama \u00b7 Structured outputs",
     "https://docs.ollama.com/capabilities/structured-outputs",
   ],
+  [21, "scikit-learn · Common pitfalls", "https://scikit-learn.org/stable/common_pitfalls.html"],
   [22, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
   [
     23,
@@ -330,7 +331,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 19 ? "Published" : "Planned",
+    status: day <= 21 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

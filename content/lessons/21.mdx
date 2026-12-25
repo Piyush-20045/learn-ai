@@ -1,0 +1,38 @@
+## Would you ship the longer prompt?
+
+Your teammate added a priority rule for tickets with two requests. It sounds sensible. Before rolling it out, ask two questions. Did it fix the mixed ticket? Did any previously correct decision break?
+
+Use the five **development** tickets from Day 17. Both runs used the same demonstrations. Version 3 added the priority rule to version 2. Keep Day 20’s ten tickets out of this decision. Once you use a score to select a prompt, you need fresh data to estimate how well that choice generalizes. See [scikit-learn’s guide to data leakage](https://scikit-learn.org/stable/common_pitfalls.html).
+
+## Compare one ticket at a time
+
+Match by ID so a change in response order cannot pair unrelated tickets. Check that both runs cover every expected ID before scoring. For each ticket, compare each prediction with the same human label.
+
+A correct answer becoming wrong is a **regression**. The reverse is a fix. Two wrong answers still need attention, even if the predicted label never changes. Predict which category fits E, the customer who needs a refund and cannot sign in.
+
+<details>
+<summary>Trace E, then look for collateral damage</summary>
+
+Both versions predict billing for E. The policy requires unknown, so the new rule leaves the original failure unresolved. C says “Something went wrong”. It moves from unknown to access without evidence of a login problem. That costs one correct answer out of five, a drop of 20 percentage points.
+
+Keep version 2 for further development. Neither run explains why C changed. Save C and E as separate checks so a future fix must address both.
+
+</details>
+
+## Weekly mock interview
+
+Close the code and give yourself three minutes. A manager says “The scores tied, so deploy the update.” Explain how a tie can hide a new failure, what you would inspect in the request logs and when you would prefer the shorter prompt. Then explain how yesterday’s validator would handle a valid but mistaken access prediction.
+
+<details>
+<summary>Grade your answer out of four</summary>
+
+Give yourself one point for each of these actions.
+
+- Show how fixing E could offset breaking C in the total.
+- Check the ordered messages, model version and generation settings for the same ID.
+- Prefer the simpler prompt when quality and risk are equivalent. Escalate a new high-cost failure even in a tie.
+- Explain that access passes validation and bypasses review. Only a reference label or a human audit reveals the error.
+
+Repeat any missed point aloud using a concrete ticket. Save the paired results and your release decision alongside the classifier.
+
+</details>

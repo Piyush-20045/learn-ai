@@ -1,0 +1,41 @@
+## Which router would you trust?
+
+A support team has time to review five of every ten tickets. It also wants to avoid sending customers to the wrong team. Build a command-line report to decide whether a model improves on two cheaper options.
+
+Use the same ten synthetic tickets for each approach. The expected labels were set before the model ran. Only the ticket text goes into the user message. A–E are earlier development examples and stay out of the score.
+
+- **Majority** always chooses billing, the most frequent label in Day 8’s training sample.
+- **Rules** use the refund and password phrases from Day 7. Everything else goes to review.
+- **Model** uses the policy without demonstrations, Day 18’s schema and Day 19’s validator. The default run replays responses captured from local Qwen 3.5 2B. It works offline with standard Python.
+
+## Predict before running
+
+T1 asks about a refund. The model returned the word “refunds” in the label field. T9 asks for an invoice and a password reset. Its label was “unknown”. Both reach a reviewer. Should both count as correct?
+
+<details>
+<summary>Follow both replies through the counters</summary>
+
+T1 belongs to billing. “Refunds” is outside the allowed set, so the validator rejects it. The scorer uses Python’s None to mark a missing prediction. Add one invalid reply, one review and one billing miss.
+
+T9 contains two intents. Unknown is the correct policy decision. Add one review and one correct answer. Counting only automated routes would hide this success. Counting every review as correct would hide T1’s failure.
+
+</details>
+
+## Read the report like an operator
+
+Divide exact matches by **all ten** tickets. Group misses by the expected class so you can see who loses service. Check that correct answers plus all misses add up to ten. The [scikit-learn scoring guide](https://scikit-learn.org/stable/modules/model_evaluation.html) explains how accuracy and class-level measures complement each other.
+
+<details>
+<summary>Decide whether either approach meets the team’s needs</summary>
+
+The majority baseline gets four right and sends six to the wrong team. Rules get six right and send seven to review. Every automated route from the rules is correct in this sample.
+
+The model also gets six right. Five go to review, including three invalid billing replies. T8, a shipping address change, goes straight to billing. The model saves two reviews at the cost of one wrong dispatch.
+
+If a wrong dispatch is unacceptable, keep the rules and request two more review slots for this batch. If capacity is fixed, show the team T8 before recommending a trial. Ten synthetic tickets cannot establish a production error rate.
+
+</details>
+
+## Package the evidence
+
+Keep the original replies alongside the report. Treat any edited replay as a separate test of the scorer. Once you change the prompt based on these examples, collect fresh tickets for the next independent comparison. Record your decision in the [project checklist](/projects#project-1) and save the report in your repository.

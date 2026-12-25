@@ -37,6 +37,29 @@ schema = {
 }
 `;
 
+const routeReply = `
+def route(raw):
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        return "review", "syntax"
+    if not isinstance(value, dict):
+        return "review", "shape"
+    if "label" not in value:
+        return "review", "missing"
+    if set(value) != {"label"}:
+        return "review", "extra"
+    label = value["label"]
+    if label not in schema["properties"]["label"]["enum"]:
+        return "review", "invalid"
+    if label == "unknown":
+        return "review", "uncertain"
+    return label, "accepted"
+`;
+const promptRuns = `v2 = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
+v3 = dict(A="billing", B="access", C="access", D="billing", E="billing")
+`;
+
 export const labs = [
   {
     code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
@@ -356,9 +379,7 @@ from tempfile import TemporaryDirectory
 
 priority = ("First check for two requests. If both billing and login help "
             "are requested, return unknown. Otherwise classify one intent. ")
-v2 = dict(A="billing", B="access", C="unknown", D="billing", E="billing")
-v3 = dict(A="billing", B="access", C="access", D="billing", E="billing")
-
+${promptRuns}
 def record(version, key, text, expected):
     chat = messages(text, examples)
     if version == "v3":
@@ -415,25 +436,7 @@ for key, text, expected in cases:
     ],
   },
   {
-    code: labelContract + `
-def route(raw):
-    try:
-        value = json.loads(raw)
-    except json.JSONDecodeError:
-        return "review", "syntax"
-    if not isinstance(value, dict):
-        return "review", "shape"
-    if "label" not in value:
-        return "review", "missing"
-    if set(value) != {"label"}:
-        return "review", "extra"
-    label = value["label"]
-    if label not in schema["properties"]["label"]["enum"]:
-        return "review", "invalid"
-    if label == "unknown":
-        return "review", "uncertain"
-    return label, "accepted"
-
+    code: labelContract + routeReply + `
 replies = {
     "C": '{"label":"unknown"}',
     "B": '{}',
@@ -453,6 +456,117 @@ print("review minutes", reviews * 2)`,
     questions: [
       ["Why preserve an uncertainty reason separately from a parser failure?", "Both need review, but only the parser failure indicates a broken response contract. Combining them hides the cause of extra work."],
       ["What should happen to an unexpected fourth label?", "Reject it before dispatch, queue the ticket for review and log the failure category. Never guess a default queue."],
+    ],
+  },
+  {
+    code: labelContract + "\n" + routingPolicy + routeReply + `
+from collections import Counter
+from urllib.request import Request, urlopen
+import sys
+
+# Freeze before viewing any results.
+test = [
+    ("T1", "Where is my refund for the blue shirt?", "billing"),
+    ("T2", "Can you resend last month's invoice?", "billing"),
+    ("T3", "I want my money back for order 53", "billing"),
+    ("T4", "There are two charges for one subscription", "billing"),
+    ("T5", "The reset password link expired", "access"),
+    ("T6", "The sign-in page keeps looping", "access"),
+    ("T7", "My login code never arrives", "access"),
+    ("T8", "Please change my shipping address", "unknown"),
+    ("T9", "Send an invoice and reset my password", "unknown"),
+    ("T10", "Can you check this for me?", "unknown"),
+]
+majority = Counter(["billing", "access", "billing"]).most_common(1)[0][0]
+
+def rules(text):
+    clean = " ".join(text.lower().split())
+    if "refund" in clean or "money back" in clean:
+        return "billing"
+    if "reset password" in clean or "password reset" in clean:
+        return "access"
+    return "unknown"
+
+policy = policy.replace("Return one label only.",
+                        "Return a JSON object with one label field.")
+
+def classify(text):
+    body = dict(model="qwen3.5:2b", messages=messages(text), format=schema,
+                stream=False, think=False,
+                options=dict(temperature=0, num_ctx=2048, num_predict=64))
+    request = Request("http://127.0.0.1:11434/api/chat",
+                      data=json.dumps(body).encode(),
+                      headers={"Content-Type": "application/json"})
+    with urlopen(request, timeout=120) as response:
+        return json.load(response)["message"]["content"]
+
+replay = {
+    "T1": '{"label": "refunds"}',
+    "T2": '{"label": "invoices"}',
+    "T3": '{"label": "refunds"}',
+    "T4": '{"label": "billing"}',
+    "T5": '{"label": "access"}',
+    "T6": '{"label": "access"}',
+    "T7": '{"label": "access"}',
+    "T8": '{"label": "billing"}',
+    "T9": '{"label": "unknown"}',
+    "T10": '{\\n  "label": "unknown"\\n}',
+}
+live = "--live" in sys.argv
+
+def model(key, text):
+    raw = classify(text) if live else replay[key]
+    destination, reason = route(raw)
+    if reason == "accepted":
+        return destination
+    return "unknown" if reason == "uncertain" else None
+
+def report(name, predict):
+    correct = invalid = reviews = 0
+    misses = dict.fromkeys(labels, 0)
+    for key, text, gold in test:
+        answer = predict(key, text)
+        invalid += answer is None
+        reviews += answer in (None, "unknown")
+        correct += answer == gold
+        misses[gold] += answer != gold
+    print(name, correct, "/", len(test), "invalid", invalid,
+          "reviews", reviews, "misses", misses)
+
+report("majority", lambda key, text: majority)
+report("rules", lambda key, text: rules(text))
+report("live" if live else "replay", model)`,
+    exercise: "Save as classifier.py and run python3 classifier.py. Add a line inside the loop to print each ID, reference and prediction. In a copy of the replay, replace T9 with an empty JSON object. Predict which counters change, check them and restore the capture.",
+    stretch: "With Day 14’s local Ollama server running and qwen3.5:2b installed, run python3 classifier.py --live. Save the new raw responses by ID before grading. Compare your run with the capture and document the runtime and model versions. A failed HTTP request stops the run. Diagnose it before reporting a score.",
+    verify: "Majority, rules and replay score 4, 6 and 6 out of ten. They require 0, 7 and 5 reviews. After corrupting T9 the replay has five correct, four invalid and still five reviews. Include all three reports and a routing recommendation in your project README.",
+    questions: [
+      ["Why fit the majority label on earlier training data?", "Selecting the most common answer from the test labels would give the baseline information unavailable when routing a new ticket."],
+      ["What changes if a correct unknown becomes malformed?", "The review still happens. Accuracy falls and invalid replies increase because the system can no longer justify that review with a valid label."],
+    ],
+  },
+  {
+    code: routingPolicy + "\n" + promptRuns + `
+gold = {key: label for key, text, label in cases}
+assert len(gold) == len(cases), "duplicate reference ID"
+assert gold.keys() == v2.keys() == v3.keys(), "check run IDs"
+
+for name, run in [("v2", v2), ("v3", v3)]:
+    correct = sum(run[key] == target for key, target in gold.items())
+    print(name, correct, "/", len(gold))
+
+for key, target in gold.items():
+    before = v2[key] == target
+    after = v3[key] == target
+    if before and after:
+        continue
+    change = "regression" if before else "fix" if after else "still wrong"
+    print(key, change, target, v2[key], v3[key])`,
+    exercise: "Run the saved comparison. In a copy, set v3’s prediction for E to unknown. Explain the tied scores using both affected IDs. Delete D from v3 and verify that grading stops. Restore the records before saving your decision.",
+    stretch: "Add a development ticket that mentions a refund but asks only for login help. Write the reference first and explain your reading of the policy. Collect both versions’ replies using Day 17’s request settings, or mark your own predictions as simulated.",
+    verify: "The original scores are 4/5 and 3/5. C regresses and E stays wrong. The simulated fix gives 4/5 each, with one regression and one fix. Missing D triggers check run IDs before any scores appear.",
+    questions: [
+      ["Why pair runs by ticket ID?", "When replies arrive in different orders, comparing by position can invent a regression. Check coverage and compare each ID against its own reference."],
+      ["Why retire a test set after tuning on its errors?", "The errors have influenced the next design. Keep the examples for regression tests and reserve fresh cases for an independent estimate."],
     ],
   },
 ];

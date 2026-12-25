@@ -17,7 +17,7 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 20–21** — assemble the classifier. Compare against Day 7 rules and Day 8’s majority baseline on ten unseen tickets. Include per-class errors, one regression and a short mock interview. Publish the week after checking its parts together.
+**Days 22–24** — start the streaming chatbot. Keep two sessions separate, trim complete turns under a reply budget and decode a stream split across reads. Save cancellation and recovery for the next batch.
 
 ## Later weeks
 
@@ -46,4 +46,6 @@ Days 1–14 received the first teaching pass. Days 15–17 are published. Five s
 
 Days 18–19 are published. The offline fixtures are synthetic. C is a valid unknown, D demonstrates a rejected label and E shows that schema validity cannot establish correctness. The fallback distinguishes uncertainty from malformed replies.
 
-Next, write Days 20–21. Reuse routingPolicy, labelContract and Day 19’s route function. Reserve ten new tickets for a single held-out comparison with the Day 7 and Day 8 baselines. Show accuracy, invalid replies, review workload and per-class misses separately. Finish with a mock interview about one regression. Verify the whole week and update the project milestone if needed.
+Days 20–21 finish Week 3. On ten frozen synthetic tickets, majority, rules and local Qwen 3.5 2B scored 4/10, 6/10 and 6/10. The model sent five to review, including three invalid labels. T8 was a valid but wrong dispatch. Preserve the raw replay. Use fresh data for any new independent estimate. Day 21 reuses the Day 17 development runs. C regressed and E remained wrong.
+
+Next, carry one synthetic follow-up through Days 22–24. Start with two separate histories that would yield different answers to the same question. Preserve the system message and latest user turn, handle a request that cannot fit and test a multibyte character split across chunks. Reuse Day 10’s budget and Day 14’s offline/live distinction.

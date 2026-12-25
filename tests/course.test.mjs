@@ -34,7 +34,7 @@ test("two months of intervals use local days", () => {
   assert.equal(nextReview(2, "Easy").step, 4);
   assert.equal(nextReview(2, "Hard").step, 1);
 });
-test("all nineteen Python examples run", () => {
+test("all published Python examples run", () => {
   const expected = [
     "billing",
     "pay now",
@@ -55,6 +55,8 @@ test("all nineteen Python examples run", () => {
     "C unknown unknown access",
     "A correct\nB correct\nC correct\nD invalid\nE wrong",
     "C review uncertain\nB review missing\nD review extra\nE review invalid\nA billing accepted\nreview minutes 8",
+    "majority 4 / 10 invalid 0 reviews 0 misses {'billing': 0, 'access': 3, 'unknown': 3}\nrules 6 / 10 invalid 0 reviews 7 misses {'billing': 2, 'access': 2, 'unknown': 0}\nreplay 6 / 10 invalid 3 reviews 5 misses {'billing': 3, 'access': 0, 'unknown': 1}",
+    "v2 4 / 5\nv3 3 / 5\nC regression unknown unknown access\nE still wrong unknown billing billing",
   ];
   assert.deepEqual(
     labs.map((l) =>
@@ -65,4 +67,20 @@ test("all nineteen Python examples run", () => {
     ),
     expected,
   );
+});
+
+test("a malformed unknown costs accuracy without adding review work", () => {
+  const output = execFileSync("python3", ["-c", labs[19].code + `
+replay["T9"] = "{}"
+report("corrupt", model)`], { encoding: "utf8" });
+  assert.match(output, /corrupt 5 \/ 10 invalid 4 reviews 5 misses .*'unknown': 2/);
+});
+
+test("a tied score can hide a regression and missing IDs stop grading", () => {
+  const run = (change) => execFileSync("python3", [
+    "-c", labs[20].code.replace("gold = ", change + "\ngold = "),
+  ], { encoding: "utf8", stdio: "pipe" });
+  assert.equal(run('v3["E"] = "unknown"').trim(),
+    "v2 4 / 5\nv3 4 / 5\nC regression unknown unknown access\nE fix unknown billing unknown");
+  assert.throws(() => run('del v3["D"]'), /check run IDs/);
 });
