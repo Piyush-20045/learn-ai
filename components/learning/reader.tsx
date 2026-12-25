@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Copy, Maximize2 } from "lucide-react";
+import { ChevronDown, Copy, Maximize2 } from "lucide-react";
 import { type Lesson, href, months } from "@/data/course";
 import { interviews } from "@/data/interviews";
 import { labs } from "@/data/labs";
@@ -63,6 +63,8 @@ export function Reader({
   const { day } = l,
     lab = labs[day - 1];
   const { p } = useProgress();
+  const lineCount = lab?.code.split("\n").length ?? 0;
+  const [codeOpen, setCodeOpen] = useState(lineCount <= 12);
   const [focus, toggle] = useState(false),
     [copy, status] = useState("Copy");
   useSession(day, !!lab);
@@ -150,15 +152,29 @@ export function Reader({
           </p>
           <div className="lesson stack">{children}</div>
           <section className="min-w-0 overflow-hidden rounded-xl bg-neutral-950 text-white dark:border">
-            <div className="row border-b border-neutral-800 px-4 py-3 text-sm">
-              <span>Python 3</span>
+            <div className="row px-3 py-1 text-sm sm:px-4">
+              <span>
+                Python 3
+                <span className="hidden text-neutral-400 sm:inline"> · {lineCount} lines</span>
+              </span>
               <button
-                className="flex items-center gap-2"
+                type="button"
+                className="ml-auto flex items-center gap-1 py-2 hover:underline"
+                aria-expanded={codeOpen}
+                aria-controls={`code-${day}`}
+                onClick={() => setCodeOpen(!codeOpen)}
+              >
+                <ChevronDown size={16} className={codeOpen ? "rotate-180" : ""} />
+                {codeOpen ? "Hide code" : "Show code"}
+              </button>
+              <button
+                className="flex items-center gap-1 py-2 hover:underline"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(lab.code);
                     status("Copied");
                   } catch {
+                    setCodeOpen(true);
                     status("Select code to copy");
                   }
                 }}
@@ -167,7 +183,11 @@ export function Reader({
                 {copy}
               </button>
             </div>
-            <pre className="overflow-auto p-5 text-sm leading-6">
+            <pre
+              id={`code-${day}`}
+              hidden={!codeOpen}
+              className="overflow-auto border-t border-neutral-800 p-5 text-sm leading-6"
+            >
               <code>{lab.code}</code>
             </pre>
           </section>
