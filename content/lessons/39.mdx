@@ -1,0 +1,23 @@
+## The customer waits for a verdict
+
+The FAQ helper keeps its answer hidden until it has validated a complete support verdict. An engineer reports nine output tokens at about eight tokens per second and promises an answer in just over a second. Which part of the wait did they measure?
+
+Benchmark the helper’s chat stage with the question and retrieved P held fixed. Start a monotonic clock immediately before sending the request. Note the first nonempty content fragment, then the terminal event. Record model loading and decoding separately using the server’s nanosecond counters. Report the final verdict and check the passage against the reference answer. [Ollama usage metrics](https://docs.ollama.com/api/usage)
+
+| Chat model at request start | First visible content in stream | Terminal event | Reported model load | Output |
+| --- | ---: | ---: | ---: | --- |
+| Unloaded from Ollama | 5.80 s | 6.92 s | 3.37 s | 9 tokens, supported |
+| Resident, same prompt | 2.28 s | 3.38 s | 0.33 s | 9 tokens, supported |
+
+<details>
+<summary>Reconstruct the warm number</summary>
+
+The warm decode took 1,061,386,335 ns. Divide by one billion, then divide nine tokens by those seconds to get about 8.48 tokens/s. The first content fragment arrived after 2.28 s and could contain several tokens. It was part of the classifier’s JSON. Only after the terminal event at 3.38 s could the application release the supported pickup answer. A full user request also includes embedding and searching the question.
+
+</details>
+
+## Reproduce the benchmark
+
+Save Day 36 as `helper.py` and today’s code as `benchmark.py` in the same folder. The default run computes metrics from the saved observations. With a dedicated local Ollama service and the 2B tag installed, run `python3 benchmark.py --live`. It unloads that tag before the first request, leaves operating-system file caches alone and immediately repeats the prompt. No embedding call occurs between the two chat requests.
+
+These are two observations for the Day 38 hardware. Keep digest, prompt and settings fixed for more repetitions. Record medians and a range across independent cold/warm pairs. Also time a whole `helper.py --live` request and the no-match path separately. A quick refusal on an answerable query is a quality failure, even if it improves average latency.

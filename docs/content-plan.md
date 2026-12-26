@@ -17,11 +17,11 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 36–42** — ship the offline FAQ helper and reproduce exact retrieval in SQL.
+**Days 43–49** — compare retrieval indexes, filter by workspace and trace ingestion failures.
 
-- Day 36 joins the shop-v1 index to a local chat adapter. Return the supporting ID and verify the fallback for Sunday hours. Align the third project checklist with the curriculum while preserving saved checklist positions.
-- Days 37–39 compare model cards, licenses, context and quantization. Record hardware, actual resident memory, cold and warm timing, answer support and the exact model digest. Keep replay timings separate from model performance.
-- Days 40–42 persist the same IDs and passages in PostgreSQL with pgvector. Reject a wrong dimension and a missing source. Compare the exact top three with Python, including ties and cosine distance sort direction.
+- Day 43 grows the three-row fixture into a reproducible larger corpus. Keep an exact baseline, measure HNSW overlap at ten, inspect the query plan and report search time separately from build time.
+- Days 44–45 add a similar private passage in another workspace and an exact product ID. Verify workspace filtering before results leave search, then compare keyword, vector and reciprocal-rank fusion on frozen labels.
+- Days 46–49 ingest a synthetic handbook with a heading, page number, exception and overlapping chunks. Version the source, repeat an import without duplicates and diagnose five misses by stage in the weekly interview.
 
 ## Later weeks
 
@@ -59,3 +59,9 @@ Days 29–30 finish Project 2. The terminal replay uses session-owned attempts, 
 Days 31–35 use shop-v1. P is pickup at Café Luna, R is the five-day refund timeline and O is order tracking. The frozen judgments for Q1–Q4 are P, R, no supporting passage, O. Keyword top-one hits 2/3 answerable cases, including a zero-score tie on Q4. Hand-assigned vectors hit 3/3. At 0.85 they falsely accept Q3 and miss Q1 and Q4.
 
 The separate local all-minilm:latest run used digest `1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef` and 384 dimensions. Live top IDs and rounded cosines were P 0.440, R 0.504, P 0.305 and O 0.411 in query order. For Day 36 keep these as development observations. Which threshold handles fresh unsupported pickup questions, and does the generator limit its answer to the retrieved passage? Label new cases before running either component.
+
+Days 36–39 finish Project 3 with shop-v1 and the Day 33 local embedding digest. The chat runner used Ollama 0.17.5, qwen3.5:2b Q8_0, digest `324d162be6ca5629ae4517c8710434d0bd2d665bc94dbad46e9af8fbf8a2f0df`. The qwen3.5:4b comparison was manifest-only (Q4_K_M, digest `2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd`). With threshold 0.40, pickup cites P and Sunday skips chat. Two additional prelabelled questions ask about parcel tracking (O) and third-party collection (unsupported). Third-party collection scored 0.502 against O, but the chat verdict declined. Exact sentence matching previously rejected a valid short location. Keep these examples as development cases after adapter iteration.
+
+On a CPU-only i5-12450H with 14.8 GiB RAM, the 2B runner showed 3,884,852 KiB RSS after the resident request. Requested context was 1,024, runtime allocation 2,048. Unloaded/resident first-content times were 5.80/2.28 seconds, terminal times 6.92/3.38 seconds. These time only the chat decision on a fixed passage. Day 39 preserves counters, settings and the live rerun path.
+
+Days 40–42 persist the teaching vectors using PostgreSQL 17.5 with pgvector 0.8.0, verified in PGlite. Three downloadable SQL scripts build and join the source, enforce vector width and compare five exact top-three rankings. All 15 ordered IDs and distances match Python within 1e-6, including the three-way tie O, P, R. A duplicate passage, missing document, two-coordinate row, zero vector and wrong encoder were rejected. For Day 43 keep this fixture for correctness and use a larger seeded dataset for index evaluation. At what size does indexed search help on the chosen hardware, and how does recall change with search settings?

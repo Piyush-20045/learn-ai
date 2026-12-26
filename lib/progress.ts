@@ -50,7 +50,7 @@ const legacySchema = z
       Object.keys(p.reviews).length === Object.keys(p.completed).length * 2 &&
       Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
   );
-const published = z.string().regex(/^(?:[1-9]|[12][0-9]|3[0-5])$/);
+const published = z.string().regex(/^(?:[1-9]|[1-3][0-9]|4[0-2])$/);
 const current = z
   .strictObject({
     ...legacySchema.shape,
@@ -58,9 +58,9 @@ const current = z
     skipPython: z.boolean(),
     originalFirstDay: z.boolean(),
     completed: z.record(published, stamp),
-    last: day.max(35).optional(),
+    last: day.max(42).optional(),
     reviews: z.record(
-      z.string().regex(/^(?:[1-9]|[12][0-9]|3[0-5])-[01]$/),
+      z.string().regex(/^(?:[1-9]|[1-3][0-9]|4[0-2])-[01]$/),
       legacySchema.shape.reviews.valueType,
     ),
   })

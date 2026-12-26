@@ -71,6 +71,13 @@ test("all published Python examples run", () => {
     "shop-v1 hand-v1 3 ['P', 'R', 'O']",
     "Q1 P keyword [('P', 1), ('O', 0), ('R', 0)] cosine [('P', 0.8), ('O', 0.6), ('R', 0.0)]\nQ2 R keyword [('O', 0), ('P', 0), ('R', 0)] cosine [('R', 1.0), ('O', 0.0), ('P', 0.0)]\nQ3 None keyword [('P', 1), ('O', 0), ('R', 0)] cosine [('P', 0.981), ('O', 0.196), ('R', 0.0)]\nQ4 O keyword [('O', 0), ('P', 0), ('R', 0)] cosine [('O', 0.8), ('P', 0.6), ('R', 0.0)]",
     "threshold 0.8\nQ1 P P 0.8\nQ2 R R 1.0\nQ3 None P 0.981\nQ4 O O 0.8\nthreshold 0.85\nQ1 P None 0.8\nQ2 R R 1.0\nQ3 None P 0.981\nQ4 O None 0.8\nthreshold 0.99\nQ1 P None 0.8\nQ2 R R 1.0\nQ3 None None 0.981\nQ4 O None 0.8",
+    "Where can I collect it? ('P', 'Collect at Café Luna.')\nCan I collect it on Sunday? (None, 'No supported answer.')\nWhere do I track my parcel? ('O', 'Track the parcel in your account.')\nCan someone else collect my order? (None, 'No supported answer.')",
+    "3000000000 ['qwen3.5:2b']\n3500000000 ['qwen3.5:2b', 'qwen3.5:4b']",
+    "4 bits 1.07 GiB\n8 bits 2.14 GiB\nartifact 2.55 GiB\nrunner RSS 3.7 GiB",
+    "unloaded first 5.8 wall 6.92 load 3.37 tok/s 8.38 approved True\nresident first 2.28 wall 3.38 load 0.33 tok/s 8.48 approved True",
+    "P SQLITE_CONSTRAINT_PRIMARYKEY\nX SQLITE_CONSTRAINT_FOREIGNKEY\n('P', 'shop-v1', 'Pickup location? Collect at Café Luna.')",
+    "ready ['P', 'R', 'O']\nrejected dimension mismatch\nrejected zero vector",
+    "Q1 ['P', 'O', 'R']\nQ2 ['R', 'O', 'P']\nQ3 ['P', 'O', 'R']\nQ4 ['O', 'P', 'R']\ntie ['O', 'P', 'R']",
   ];
   assert.deepEqual(
     labs.map((l) =>
@@ -236,4 +243,77 @@ faqs = dict(reversed(list(faqs.items())))
 assert retrieve("missing", [1, 1, 1])[0] == [("O", 0), ("P", 0), ("R", 0)]
 assert [key for key, _ in retrieve("missing", [1, 1, 1])[1]] == ["O", "P", "R"]
 assert decide(0.8, "P", 0.8) == "P" and decide(0.8, "P", 0.85) is None`);
+});
+
+test("FAQ fallback skips generation below the gate and rejects invalid verdicts", () => {
+  checkLab(36, `
+def unexpected(_):
+    raise AssertionError("called chat below cutoff")
+assert answer(QUESTIONS[1], {"P": 0.3999}, faqs, unexpected) == (None, UNKNOWN)
+for raw in ("bad json", '["SUPPORTED"]', '{"verdict":"UNKNOWN"}',
+            '{"verdict":"SUPPORTED","extra":true}'):
+    assert answer(QUESTIONS[0], {"P": 0.4}, faqs, lambda _: raw) == (None, UNKNOWN)
+assert answer(QUESTIONS[0], {"P": 0.4}, faqs, lambda _: '{"verdict":"SUPPORTED"}') == (
+    "P", "Collect at Café Luna.")`);
+});
+
+test("context, weight estimates and timing units have measurable boundaries", () => {
+  checkLab(37, `
+assert candidates(2741192819, 824, 200, 1024) == []
+assert candidates(2741192820, 824, 200, 1024) == ["qwen3.5:2b"]
+try:
+    candidates(3500000000, 825, 200, 1024)
+except ValueError as error:
+    assert str(error) == "request exceeds configured window"
+else:
+    raise AssertionError("overbooked window")`);
+  checkLab(38, `assert round(weight_gib(4_000_000_000, 4), 2) == 1.86`);
+  checkLab(39, `
+try:
+    report("bad", 1, 2, {"eval_duration": 0}, "{}")
+except ValueError as error:
+    assert str(error) == "no decode duration"
+else:
+    raise AssertionError("invalid benchmark accepted")`);
+});
+
+test("passage seed persists and vector staging rejects incompatible batches", () => {
+  checkLab(40, `
+from pathlib import Path
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "practice.db"
+    fixture = sqlite3.connect(path)
+    fixture.executescript(Path("public/examples/faq/40-passages.sql").read_text())
+    fixture.close()
+    fixture = sqlite3.connect(path)
+    assert dict(fixture.execute("SELECT id, body FROM passage")) == faqs
+    assert fixture.execute("SELECT revision FROM document").fetchall() == [("shop-v1",)]
+    fixture.close()
+assert db.execute("SELECT count(*) FROM passage").fetchone() == (3,)`);
+  checkLab(41, `
+for extra, reason in [(("Q", "hand-v1", [1,0,0]), "check passage ID"),
+                      (("P", "hand-v1", [1,0,0]), "check passage ID"),
+                      (("R", "other", [1,0,0]), "encoder mismatch")]:
+    try:
+        stage([batch[0], extra])
+    except ValueError as error:
+        assert str(error) == reason
+    else:
+        raise AssertionError("invalid batch accepted")`);
+});
+
+test("SQL parity requires matching cardinality, ordered IDs and distances", () => {
+  checkLab(42, `
+for changed, reason in [
+    (recorded.split("\\n", 1)[1], "row count mismatch"),
+    (recorded.replace("Q1,P,", "Q1,R,", 1), "rank mismatch"),
+    (recorded.replace("Q2,R,0", "Q2,R,1"), "distance mismatch")
+]:
+    try:
+        compare(changed)
+    except ValueError as error:
+        assert reason in str(error)
+    else:
+        raise AssertionError("corrupt ranking accepted")`);
 });

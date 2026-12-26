@@ -259,24 +259,12 @@ def cosine(left, right):
     return sum((x / a) * (y / b) for x, y in zip(left, right))
 `;
 
-const embeddingIndex = String.raw`
+const embeddingClient = String.raw`
 import json
 import os
 import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
-
-def build(model, digest, rows):
-    if len(rows) != len(faqs):
-        raise ValueError("row count mismatch")
-    dimensions = len(rows[0])
-    for row in rows:
-        if len(row) != dimensions:
-            raise ValueError("dimension mismatch")
-        cosine(row, row)  # also rejects nonfinite and zero vectors
-    return {"corpus": "shop-v1", "model": model, "digest": digest,
-            "dimensions": dimensions, "passages": faqs,
-            "vectors": dict(zip(faqs, rows))}
 
 def check_query(index, model, digest, query):
     if (model, digest) != (index["model"], index["digest"]):
@@ -298,6 +286,21 @@ def model_digest(model):
         if item["name"] == model:
             return item["digest"]
     raise ValueError("install the requested model tag first")
+
+`;
+
+const embeddingIndex = embeddingClient + String.raw`
+def build(model, digest, rows):
+    if len(rows) != len(faqs):
+        raise ValueError("row count mismatch")
+    dimensions = len(rows[0])
+    for row in rows:
+        if len(row) != dimensions:
+            raise ValueError("dimension mismatch")
+        cosine(row, row)  # also rejects nonfinite and zero vectors
+    return {"corpus": "shop-v1", "model": model, "digest": digest,
+            "dimensions": dimensions, "passages": faqs,
+            "vectors": dict(zip(faqs, rows))}
 
 def live_index(model, question):
     digest = model_digest(model)
@@ -352,6 +355,50 @@ def retrieve(text, query):
 `;
 
 const shopSearch = shopFaq + cosineMath + judgments + exactSearch;
+
+const faqHelper = shopFaq + cosineMath + embeddingClient + String.raw`
+CHAT = "qwen3.5:2b"
+UNKNOWN = "No supported answer."
+QUESTIONS = ["Where can I collect it?", "Can I collect it on Sunday?",
+             "Where do I track my parcel?", "Can someone else collect my order?"]
+
+def prompt(question, passage):
+    return [{"role": "system", "content": "Decide whether the passage explicitly answers the question. Return one JSON object with key verdict. Use value SUPPORTED only for an explicit answer. Otherwise use UNKNOWN."},
+            {"role": "user", "content": "Passage: " + passage + "\nQuestion: " + question}]
+
+def answer(question, hits, passages, generate, threshold=0.40):
+    key, score = sorted(hits.items(), key=lambda item: (-item[1], item[0]))[0]
+    if score < threshold:
+        return None, UNKNOWN
+    passage = passages[key]
+    text = generate(prompt(question, passage)).strip()
+    try:
+        verdict = json.loads(text)
+    except json.JSONDecodeError:
+        verdict = None
+    if verdict != {"verdict": "SUPPORTED"}:
+        return None, UNKNOWN
+    return key, passage.split("? ", 1)[1]
+
+def live_hits(index, question):
+    model = index["model"]
+    query = api("embed", {"model": model, "input": question, "truncate": False})["embeddings"][0]
+    check_query(index, model, model_digest(model), query)
+    return {key: cosine(query, v) for key, v in index["vectors"].items()}
+
+def chat_request(messages, stream=False):
+    return {"model": CHAT, "messages": messages, "think": False, "stream": stream,
+            "format": {"type": "object", "properties": {"verdict": {
+                "type": "string", "enum": ["SUPPORTED", "UNKNOWN"]}},
+                "required": ["verdict"], "additionalProperties": False},
+            "options": {"temperature": 0, "num_ctx": 1024, "num_predict": 32}}
+
+def local_chat(messages):
+    result = api("chat", chat_request(messages))
+    if not result["done"] or result.get("done_reason") != "stop":
+        raise ValueError("incomplete generation")
+    return result["message"]["content"]
+`;
 
 export const labs = [
   {
@@ -1170,6 +1217,279 @@ for threshold in (0.80, 0.85, 0.99):
     questions: [
       ["Which denominator belongs under accepted-answer precision?", "All accepted answers, including unsupported matches. Report coverage and missed supported questions alongside it."],
       ["What should stay fixed when comparing thresholds?", "Use the same passage snapshot, model, query scores and prewritten relevance judgments. Use fresh labels for an independent evaluation after tuning."],
+    ],
+  },
+  {
+    code: faqHelper + String.raw`
+# Frozen top scores and raw chat replies. None marks a skipped chat request.
+replay = [
+    ({"P": .440177, "O": .272139, "R": .169965}, '{"verdict": "SUPPORTED"}'),
+    ({"P": .304590, "O": .285342, "R": .255576}, None),
+    ({"O": .773945, "P": .354734, "R": .160145}, '{"verdict": "SUPPORTED"}'),
+    ({"O": .501929, "P": .348193, "R": .143705}, '{\n  "verdict": "UNKNOWN"\n}'),
+]
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--live"]:
+        from urllib.error import URLError
+        try:
+            index = json.loads(Path("shop-live.json").read_text(encoding="utf-8"))
+            if index["corpus"] != "shop-v1" or index["passages"] != faqs:
+                raise ValueError("rebuild the shop-v1 index")
+            print("chat digest", model_digest(CHAT))
+            questions = [" ".join(sys.argv[2:])] if sys.argv[2:] else QUESTIONS
+            for question in questions:
+                hits = live_hits(index, question)
+                print(question, answer(question, hits, index["passages"], local_chat))
+        except (FileNotFoundError, URLError, ValueError) as error:
+            raise SystemExit("Local helper failed: " + str(error))
+    else:
+        for question, (hits, raw) in zip(QUESTIONS, replay, strict=True):
+            def saved(messages):
+                if raw is None:
+                    raise AssertionError("unexpected chat call")
+                return raw
+            print(question, answer(question, hits, faqs, saved))
+`,
+    exercise: "Predict which questions call the chat model. Run the replay, label the tracking and third-party pickup cases, then inspect each selected passage. Change the cutoff to 0.50 and account for every changed decision.",
+    stretch: "Pass a custom question after --live. Save its reference before the run. Replace the chat reply with a malformed object in replay and check that no citation is emitted.",
+    verify: "Pickup returns P and tracking returns O. Both unsupported queries decline. Sunday skips chat entirely. At 0.50 the correct pickup answer is lost.",
+    questions: [
+      ["Who supplies the citation?", "The application attaches the ID it retrieved after checking the verdict. The quoted answer comes from the stored passage."],
+      ["Can an exactly copied answer still be wrong?", "Yes. A model can approve a passage that discusses the topic without answering the specific question. Grade the final pair against human judgments."],
+    ],
+  },
+  {
+    code: String.raw`
+# Installed GGUF manifests, sizes in bytes. Deployment budget is a scenario.
+cards = [
+    ("qwen3.5:2b", "Apache-2.0", "Q8_0", 2741192820),
+    ("qwen3.5:4b", "Apache-2.0", "Q4_K_M", 3389983735),
+]
+
+def candidates(disk_bytes, input_tokens, reply_tokens, configured_window):
+    if input_tokens + reply_tokens > configured_window:
+        raise ValueError("request exceeds configured window")
+    return [tag for tag, license_name, quant, size in cards if size <= disk_bytes]
+
+for budget in (3_000_000_000, 3_500_000_000):
+    print(budget, candidates(budget, 650, 200, 1024))
+`,
+    exercise: "Increase the disk allowance by 500 million bytes. Then raise the input from 650 to 900 tokens. Separate the candidates that fit on disk from requests that fit the window.",
+    stretch: "Record the two installed digests and define a comparison with identical passages and questions. State a measurable reason to accept the larger file.",
+    verify: "At 3 GB only 2B passes. At 3.5 GB both pass. With 900 input and 200 reserved output tokens a 1,024-token window fails.",
+    questions: [
+      ["Which model identifier belongs in a reproducibility note?", "Record the installed digest along with the readable tag, quantization and runtime version. A tag can move."],
+      ["Which number establishes that a model fits in resident memory?", "Measure it under the intended runtime configuration. The download size helps plan storage and the publisher context is a capability limit."],
+    ],
+  },
+  {
+    code: String.raw`
+def weight_gib(parameters, bits):
+    if parameters <= 0 or bits <= 0:
+        raise ValueError("positive sizes required")
+    return parameters * bits / 8 / 2**30
+
+# Approximate count from the 2B tag's installed manifest.
+for bits in (4, 8):
+    print(bits, "bits", round(weight_gib(2_300_000_000, bits), 2), "GiB")
+print("artifact", round(2741192820 / 2**30, 2), "GiB")
+# Linux ps reports RSS in KiB. One snapshot after the warm CPU request.
+print("runner RSS", round(3884852 / 2**20, 2), "GiB")
+`,
+    exercise: "Calculate each estimate on paper. Compare with the artifact size and the captured RSS. Change the assumed parameter count to 4 billion while holding width fixed.",
+    stretch: "Measure a second loaded run and a longer context on your hardware. Record RSS, configured context, reported allocation and whether layers run on a GPU.",
+    verify: "Doubling bit width doubles the raw estimate. The original eight-bit estimate is 2.14 GiB and measured runner RSS rounds to 3.70 GiB. Four billion four-bit weights take about 1.86 GiB.",
+    questions: [
+      ["Why is the raw weight formula only an estimate?", "It assumes a count of parameters all stored at one bit width. Real formats include block metadata and tensors stored at different widths."],
+      ["What else changes memory demand at serving time?", "Context state, batch size, parallel requests, allocator buffers and device placement affect the working set. Measure at the intended settings."],
+    ],
+  },
+  {
+    code: String.raw`
+import json
+import os
+import sys
+from urllib.request import Request, urlopen
+import time
+
+def measure(messages):
+    request = Request(os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/chat",
+                      data=json.dumps(chat_request(messages, stream=True)).encode(),
+                      headers={"Content-Type": "application/json"})
+    parts = []
+    first = None
+    start = time.perf_counter()
+    with urlopen(request, timeout=90) as stream:
+        for line in stream:
+            event = json.loads(line)
+            if "error" in event:
+                raise ValueError(event["error"])
+            text = event["message"]["content"]
+            if text:
+                if first is None:
+                    first = time.perf_counter() - start
+                parts.append(text)
+            if event["done"]:
+                if first is None or event.get("done_reason") != "stop":
+                    raise ValueError("incomplete answer")
+                return first, time.perf_counter()-start, event, "".join(parts)
+    raise ValueError("missing terminal event")
+def report(label, first, wall, event, raw):
+    seconds = event["eval_duration"] / 1e9
+    if seconds <= 0:
+        raise ValueError("no decode duration")
+    approved = json.loads(raw) == {"verdict": "SUPPORTED"}
+    print(label, "first", round(first, 2), "wall", round(wall, 2),
+          "load", round(event["load_duration"]/1e9, 2),
+          "tok/s", round(event["eval_count"]/seconds, 2), "approved", approved)
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--live"]:
+        from helper import CHAT, QUESTIONS, api, chat_request, faqs, model_digest, prompt
+        print("chat digest", model_digest(CHAT))
+        # Use a dedicated practice service. Release only the benchmarked model.
+        api("generate", {"model": CHAT, "keep_alive": 0})
+        messages = prompt(QUESTIONS[0], faqs["P"])
+        for label in ("unloaded", "resident"):
+            report(label, *measure(messages))
+    else:
+        # Client seconds and server nanoseconds from the same two requests.
+        for label, first, wall, load, decode in [
+            ("unloaded", 5.796136, 6.918834, 3367603873, 1074143982),
+            ("resident", 2.284772, 3.382797, 333167557, 1061386335),
+        ]:
+            event = {"load_duration": load, "eval_count": 9, "eval_duration": decode}
+            report(label, first, wall, event, '{"verdict":"SUPPORTED"}')
+`,
+    exercise: "Recompute both token rates from the terminal events. Compare first-content time with completion time and check each verdict against P. Repeat on your laptop or report the supplied replay as a replay.",
+    stretch: "Try a different supported question with its passage. Keep cache state and measurement boundaries explicit. Record any disagreement with the expected verdict before summarizing latency.",
+    verify: "The replay reports 8.38 and 8.48 tokens/s. Both approve P. The resident request reaches the final event in 3.38 seconds. A zero decode duration triggers a diagnostic.",
+    questions: [
+      ["Why time the first nonempty content fragment?", "Connection setup, headers and empty events can arrive before user-visible model output. Use a monotonic client clock and document exactly which event starts or stops it."],
+      ["What would make a cold comparison misleading?", "A loaded model, warm file cache, different inputs or a changed device can shift the result. Record the initial state and repeat paired trials."],
+    ],
+  },
+  {
+    code: shopFaq + String.raw`
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+db.executescript("""
+CREATE TABLE document(source_id TEXT PRIMARY KEY NOT NULL, revision TEXT NOT NULL);
+CREATE TABLE passage(id TEXT PRIMARY KEY NOT NULL, source_id TEXT NOT NULL
+    REFERENCES document(source_id), body TEXT NOT NULL);
+""")
+with db:
+    db.execute("INSERT INTO document VALUES (?,?)", ("shop-faq", "shop-v1"))
+    db.executemany("INSERT INTO passage VALUES (?,?,?)",
+                   [(key, "shop-faq", body) for key, body in faqs.items()])
+
+def insert(key, source):
+    with db:
+        db.execute("INSERT INTO passage VALUES (?,?,?)", (key, source, "sample"))
+
+for key, source in [("P", "shop-faq"), ("X", "missing")]:
+    try:
+        insert(key, source)
+    except sqlite3.IntegrityError as error:
+        print(key, error.sqlite_errorname)
+print(db.execute("""SELECT p.id, d.revision, p.body FROM passage p
+                    JOIN document d ON p.source_id = d.source_id
+                    WHERE p.id = ?""", ("P",)).fetchone())
+`,
+    exercise: "Predict the two rejected inserts, run them, then join R to its source. Apply the SQL companion once and repeat the join from a second connection.",
+    stretch: "Design a key for two revisions that both contain passage P. Explain which columns a stored citation would need to reproduce the original text.",
+    verify: "The duplicate fails on the primary key and the orphan fails on the foreign key. P still resolves to shop-v1 and Café Luna. R resolves to the same revision with the refund text.",
+    questions: [
+      ["Why keep a foreign key when the importer checks IDs?", "Every writer goes through the database constraint. An independent writer or concurrent operation cannot commit an orphan."],
+      ["What do you gain by storing the revision?", "It identifies the source snapshot used for the hit. To reproduce old citations, keep immutable versions or archive their contents."],
+    ],
+  },
+  {
+    code: shopFaq + cosineMath + String.raw`
+# Validate rows before opening a database transaction.
+def stage(rows, dimension=3, encoder="hand-v1"):
+    staged = []
+    seen = set()
+    for key, version, row in rows:
+        if key not in faqs or key in seen:
+            raise ValueError("check passage ID")
+        if version != encoder:
+            raise ValueError("encoder mismatch")
+        if len(row) != dimension:
+            raise ValueError("dimension mismatch")
+        cosine(row, row)
+        staged.append((key, version, row))
+        seen.add(key)
+    return staged
+
+batch = [(key, "hand-v1", row) for key, row in vectors.items()]
+print("ready", [key for key, _, _ in stage(batch)])
+for value in ([1, 0], [0, 0, 0]):
+    try:
+        stage([("P", "hand-v1", value)])
+    except ValueError as error:
+        print("rejected", error)
+`,
+    exercise: "Stage the fixture. Send a mismatched encoder with three coordinates, then a valid encoder with two. Try the dimension and zero-vector updates in the SQL companion.",
+    stretch: "Add a second writer that skips staging. Identify which database constraint rejects each bad write. Verify P after each rejected update.",
+    verify: "Three rows stage. Invalid width and zero norm produce distinct errors. Database updates fail independently and the original P vector survives.",
+    questions: [
+      ["Why specify vector(3)?", "It rejects a row with a different dimension at the storage boundary. Three is the width of this teaching fixture."],
+      ["Can a dimension constraint detect a changed encoder?", "Two encoders can have identical widths and incompatible geometry. Record and check encoder identity as well."],
+    ],
+  },
+  {
+    code: shopSearch + String.raw`
+import csv
+import sys
+from io import StringIO
+from math import isclose
+from pathlib import Path
+
+def compare(csv_text):
+    queries = {case: query for case, _, _, query in cases}
+    queries["tie"] = [1, 1, 1]
+    rows = list(csv.reader(StringIO(csv_text)))
+    expected = [(case, key, 1 - score) for case, query in queries.items()
+                for key, score in retrieve("", query)[1]]
+    if len(rows) != len(expected):
+        raise ValueError("row count mismatch")
+    for (case, key, actual), (wanted_case, wanted_key, distance) in zip(rows, expected):
+        if (case, key) != (wanted_case, wanted_key):
+            raise ValueError("rank mismatch: " + case + "/" + key)
+        if not isclose(float(actual), distance, abs_tol=1e-6):
+            raise ValueError("distance mismatch: " + case + "/" + key)
+    for case in queries:
+        print(case, [key for label, key, _ in rows if label == case])
+
+# Captured from PostgreSQL 17.5 / pgvector 0.8.0.
+recorded = """Q1,P,0.19999999999999996
+Q1,O,0.4
+Q1,R,1
+Q2,R,0
+Q2,O,1
+Q2,P,1
+Q3,P,0.019419324309079777
+Q3,O,0.803883864861816
+Q3,R,1
+Q4,O,0.19999999999999996
+Q4,P,0.4
+Q4,R,1
+tie,O,0.42264973081037416
+tie,P,0.42264973081037416
+tie,R,0.42264973081037416
+"""
+source = Path(sys.argv[1]).read_text() if len(sys.argv) > 1 else recorded
+compare(source)
+`,
+    exercise: "Compare the captured results, then pass your own ranks.csv. Reverse the SQL distance ordering, rerun the export and find the first mismatch. Restore the query before saving the baseline.",
+    stretch: "Delete the secondary sort in a copy and vary insertion order. A tie may happen to pass. Explain why only an explicit secondary key guarantees the requested ID order.",
+    verify: "All fifteen positions and distances agree within tolerance. Q1 is P, O, R and the tie is O, P, R. A missing row, reversed rank or changed distance fails the checker.",
+    questions: [
+      ["Why does SQL sort in the opposite direction?", "The operator returns cosine distance. Subtracting similarity from one makes the nearest match the smallest value."],
+      ["What must a parity test compare besides membership?", "Compare query identity, order, distances within a tolerance, and ties. A top-three set on three documents hides a fully reversed ranking."],
     ],
   },
 ];

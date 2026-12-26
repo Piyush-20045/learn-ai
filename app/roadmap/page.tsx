@@ -56,8 +56,8 @@ function Course() {
     <div className="stack">
       <h1>Roadmap</h1>
       <p className="sub">
-        Follow the days in order at your own pace. Days 1–35 include full
-        lessons. Days 36–120 include study tasks and references while the
+        Follow the days in order at your own pace. Days 1–42 include full
+        lessons. Days 43–120 include study tasks and references while the
         detailed lessons are in progress.
       </p>
       <div className="row">

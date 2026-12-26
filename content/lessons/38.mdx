@@ -1,0 +1,18 @@
+## Will four bits halve the laptop requirement?
+
+Start with the installed 2B tag’s rounded parameter count of 2.3 billion. Predict the raw weight storage at four and eight bits per parameter. Write your units. A purchasing decision based on either figure alone could leave too little memory for inference.
+
+<details>
+<summary>Work from bits to a process measurement</summary>
+
+At eight bits the idealized calculation gives 2.3 billion bytes, about 2.14 GiB. At four bits it gives 1.15 billion bytes, about 1.07 GiB. The installed Q8_0 artifact was 2.55 GiB. Quantized formats store blocks and scaling information, and tensors can have different formats. The parameter count is rounded. The raw estimate assumes a uniform width. [llama.cpp quantization guide](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)
+
+After the warm request, the CPU runner showed 3,884,852 KiB RSS, about 3.70 GiB. That includes resident mapped pages and runtime allocations such as working buffers and context state. Subtracting the file size from RSS cannot isolate the KV cache.
+
+</details>
+
+## Measure the same boundary twice
+
+On Linux, run the local helper and immediately inspect `ps -C ollama -o pid,rss,args`. Choose the runner for your model and record the timestamp, hardware, digest, quantization and context. On other systems use the process monitor and record its memory metric. A container limit, system memory, GPU allocation and one process’s RSS answer different questions.
+
+Our sample used a Core i5-12450H, CPU inference, 14.8 GiB system RAM and one resident chat model. The request asked for 1,024 context tokens and the running-model API reported a 2,048-token allocation. Measure again after changing only the requested context. If the observed allocation stays fixed, check the running-model record before attributing an RSS change to context. For a deployment decision also measure peak use and answer quality under the expected concurrency.

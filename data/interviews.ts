@@ -184,4 +184,39 @@ export const interviews = [
     "At 0.99 one answer is accepted, two supported queries are missed and one unsupported query is declined. Compare those costs with the prior setting and verify the choice on fresh labeled queries using the production encoder.",
     "Choose a retrieval policy using error costs, coverage and evidence from the intended model.",
   ],
+  [
+    "A customer asks about third-party pickup and the search clears your cutoff. Should you answer?",
+    "Inspect O, the selected passage. It explains tracking, so it cannot establish an authorization policy. Decline, record the case and separate this failure from a low retrieval score.",
+    "Similarity proposes evidence. Check the specific requested fact before returning a citation.",
+  ],
+  [
+    "Both model cards advertise the same context length. Which model would you put on a laptop?",
+    "Apply license and resource constraints, check the installed manifests, and benchmark the feasible candidates with the same local support questions. A larger file earns its place through measured quality at an acceptable latency.",
+    "A model card narrows a choice. A deployment decision also needs measurements of the actual artifact.",
+  ],
+  [
+    "The weight estimate is 2.14 GiB but RSS approaches 4 GiB. Is that a leak?",
+    "Separate ideal weight payload, packaged size, resident mapped pages and runtime state. Repeat the same request at fixed context and concurrency and observe whether memory stabilizes. One high snapshot cannot establish a leak.",
+    "Measure a defined process and workload before attributing memory growth.",
+  ],
+  [
+    "Warm decoding runs at eight tokens per second. Why can an FAQ answer take over three seconds?",
+    "Decode rate covers output-token evaluation. The client also waits for loading, input processing and a complete verdict. Time first content and final answer on the same request, then measure retrieval separately.",
+    "Report which work each timer includes, alongside an answer-quality check.",
+  ],
+  [
+    "A search hit refers to a passage that no longer has a document. How would you reproduce it?",
+    "Try an orphan insert in the same database and inspect the foreign-key definition and transaction. Check whether the report joined on stable source IDs or on text. Reconnect and verify the committed rows.",
+    "A durable citation requires source identity and a version you can recover.",
+  ],
+  [
+    "The importer padded a short vector with zeros and the insert succeeded. What would you change?",
+    "Reject incompatible dimensions before any padding and keep the declared width in the column type. Compare the encoder digest with the manifest and re-embed stale rows from source text.",
+    "Fix the representation at its source before ranking it.",
+  ],
+  [
+    "The SQL and Python top-three sets match but their first answers disagree. What do you inspect?",
+    "Compare the query vectors and corpus revision, then list every ID with similarity and distance. Verify the direction of the operator, the order before LIMIT and the tie rule. Reproduce Q1 and the equal-score case.",
+    "Keep an exhaustive, ordered reference run before trying an approximate index.",
+  ],
 ];

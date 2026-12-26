@@ -1,0 +1,35 @@
+## Two sort orders for one ranking
+
+An engineer ports exact search to PostgreSQL. Python places P first for Q1. SQL puts R first. Before looking at either implementation, compute what the database ought to return for P, O and R.
+
+Python sorts cosine similarity from largest to smallest. The pgvector cosine-distance operator returns one minus similarity. The SQL ranks smaller distances first and uses ascending passage ID to break ties. The lateral subquery applies the top-three limit separately to each query. [pgvector distance operators](https://github.com/pgvector/pgvector)
+
+<details>
+<summary>Trace Q1, then force a three-way tie</summary>
+
+Q1 has direction [4, 0, 3] and length 5. Its similarities to P, O and R are 0.8, 0.6 and 0. Their distances are 0.2, 0.4 and 1. Descending distance would recommend the refund FAQ. For [1, 1, 1], all distances are about 0.42265. The explicit ID tie rule returns O, P, R regardless of insertion order.
+
+</details>
+
+## Compare your database with Python
+
+Start with the two preceding SQL files applied to `faq_lab`. Save the ranking query and run `psql -X -v ON_ERROR_STOP=1 -At -F , -d faq_lab -f 42-rank.sql > ranks.csv` in a POSIX shell. The export has three columns and no header. Save the starter as `compare.py` and run `python3 compare.py ranks.csv`. With no path it checks the recorded PostgreSQL result. Compare all fifteen rows, retaining raw distances until comparison. [Download the exact ranking query](/examples/faq/42-rank.sql)
+
+## Weekly mock interview
+
+Choose one local model for the shop. Give its artifact size, a measured memory observation and a quality failure that would rule it out. Then your interviewer says “SQL returned the same three IDs, so the port works.” Reproduce Q1 and the tie case aloud.
+
+<details>
+<summary>Grade the demonstration out of five</summary>
+
+Give yourself one point for each piece of evidence you can show.
+
+- Separate a model-card constraint from a measurement on the installed artifact.
+- State what “cold” meant and which timer included loading.
+- Join the first result back to its passage and revision.
+- Derive the distance order and a deterministic tie-breaker.
+- Compare positions and numeric distances with a tolerance, then diagnose an intentional reversal.
+
+Keep this exact run as the baseline for Day 43. An approximate index on three rows cannot tell you much about speed or recall on a larger corpus.
+
+</details>

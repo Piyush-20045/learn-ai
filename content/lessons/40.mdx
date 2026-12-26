@@ -1,0 +1,18 @@
+## What makes a retrieval hit traceable?
+
+The search result says P. Months later a shop employee wants to know which revision promised pickup at Café Luna. Give each passage a stable primary key, keep the source revision on its document, and store a required foreign key from passage to document. Join on that key to reconstruct the source of a hit. This exercise stores one snapshot. Keeping several revisions would require versioned document and passage identities.
+
+Predict what should happen if an import repeats P with new text, then if it introduces X under a missing source. Run the in-memory SQLite starter. It enables foreign keys explicitly. Each failed insert has its own transaction, so both failures are observable.
+
+<details>
+<summary>Follow the ID through the join</summary>
+
+P refers to shop-faq. The document row for shop-faq supplies shop-v1. The result is one ID, one revision and the exact passage text. Reusing P violates the primary key. X has a new primary key but violates the foreign key. After both failures, P still refers to the original text. A join on similar wording could silently attach the wrong revision.
+
+</details>
+
+## Start the persistent PostgreSQL exercise
+
+Use an empty practice database named `faq_lab` on a local PostgreSQL installation. Create it with `createdb faq_lab` if needed. Save the SQL file, then run `psql -X -v ON_ERROR_STOP=1 -d faq_lab -f 40-passages.sql`. Keep the database for Days 41–42. The transaction creates the tables and inserts all three passages together. A repeat run on the same tables fails at creation. [Download the passage schema and seed rows](/examples/faq/40-passages.sql)
+
+In a new psql session attempt `INSERT INTO passage VALUES ('X','missing','sample');` and then query P again. A rejected insert plus a successful join is evidence for both integrity and persistence. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)

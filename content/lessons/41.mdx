@@ -1,0 +1,18 @@
+## Which boundary catches a bad vector?
+
+The indexing worker prepares three coordinates per passage. Another worker sends two. Decide whether to reject the row during staging, at insertion, or both. The Python starter validates the entire batch before it returns rows for insertion. The database also needs its own constraints because another writer can bypass Python.
+
+The lab uses the hand-v1 axes from Day 31. Store the 384-dimensional all-minilm index separately. Padding two coordinates to three or relabeling another encoder would hide a mismatch.
+
+<details>
+<summary>Trace the two invalid writes</summary>
+
+For [1, 0], the length check fails before cosine runs. For [0, 0, 0], the length is right but the norm is zero. The SQL column enforces three coordinates and its check requires a positive norm. The foreign key requires a real passage, and the encoder check rejects a different space of the same shape.
+
+</details>
+
+## Persist and inspect the vectors
+
+Install pgvector for your PostgreSQL server using its installation instructions. In the Day 40 database run `psql -X -v ON_ERROR_STOP=1 -d faq_lab -f 41-vectors.sql`. The script enables the extension and writes one vector for each passage. Open a second connection and check that O, P and R each have three coordinates. [Download the vector schema and rows](/examples/faq/41-vectors.sql) · [pgvector installation and types](https://github.com/pgvector/pgvector)
+
+Try `UPDATE faq_vector SET embedding = '[1,0]' WHERE passage_id = 'P';` in psql. Inspect the dimension error. Repeat with a zero vector and inspect the check-constraint error. Query P after both attempts. Its original direction must survive. If an update reports zero affected rows, first confirm the passage ID exists.

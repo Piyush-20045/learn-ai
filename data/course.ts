@@ -94,10 +94,13 @@ const references: [number, string, string][] = [
   [35, "scikit-learn · Decision thresholds", "https://scikit-learn.org/stable/modules/classification_threshold.html"],
   [
     36,
-    "Ollama \u00b7 Embeddings",
-    "https://docs.ollama.com/capabilities/embeddings",
+    "Ollama · Structured outputs",
+    "https://docs.ollama.com/capabilities/structured-outputs",
   ],
-  [39, "Ollama \u00b7 Chat API", "https://docs.ollama.com/api/chat"],
+  [37, "Qwen · 2B model card", "https://huggingface.co/Qwen/Qwen3.5-2B"],
+  [38, "llama.cpp · Quantization", "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md"],
+  [39, "Ollama · Usage metrics", "https://docs.ollama.com/api/usage"],
+  [40, "PostgreSQL · Constraints", "https://www.postgresql.org/docs/current/ddl-constraints.html"],
   [46, "pgvector \u00b7 PostgreSQL", "https://github.com/pgvector/pgvector"],
   [
     60,
@@ -342,7 +345,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 35 ? "Published" : "Planned",
+    status: day <= 42 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

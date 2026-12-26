@@ -1,0 +1,19 @@
+## Choose the first model to benchmark
+
+A laptop deployment allows 3,000,000,000 bytes for one chat artifact. The embedding model has its own allocation. Your formatted prompt uses 650 tokens and the product reserves another 200 for output. Which installed model would you try first, and what evidence would make you change your choice?
+
+| Installed tag | Local weight format | Installed bytes | Publisher license |
+| --- | --- | ---: | --- |
+| qwen3.5:2b | Q8_0 | 2,741,192,820 | Apache-2.0 |
+| qwen3.5:4b | Q4_K_M | 3,389,983,735 | Apache-2.0 |
+
+The sizes come from the local manifests. Both publisher cards list a native 262,144-token context. Record the card, license, exact tag and installed digest in your decision note. The deployed window and available memory still determine what the service can handle. [Qwen 2B model card](https://huggingface.co/Qwen/Qwen3.5-2B) and [Qwen 4B model card](https://huggingface.co/Qwen/Qwen3.5-4B)
+
+<details>
+<summary>Apply the constraints in order</summary>
+
+The 2B artifact fits the 3 GB disk allocation. The 4B artifact exceeds it by 389,983,735 bytes. Both have the same listed license. The request needs 850 tokens within the configured 1,024-token budget, leaving 174. These calculations select a candidate for a trial. They supply no answer-quality or latency measurement for the 4B model.
+
+</details>
+
+Raise the disk budget to 3.5 GB. Now both fit. Hold the FAQ passages, queries, output contract and response budget fixed while comparing the candidates. Check the unsupported questions as well as the easy location query. If generation truncates, inspect the formatted request and effective runtime context before blaming the weights. [Ollama context settings](https://docs.ollama.com/context-length)

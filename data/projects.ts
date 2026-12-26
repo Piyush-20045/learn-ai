@@ -25,15 +25,15 @@ export const projects = [
   },
   {
     day: 36,
-    title: "Local Ollama assistant",
-    outcome: "Run a small assistant locally and document the model choice, speed, and offline behavior.",
+    title: "Offline FAQ helper",
+    outcome: "Retrieve a shop FAQ, check whether it supports the question locally, and cite the passage or decline.",
     skills: ["Local inference", "Model selection", "Latency"],
     tasks: [
-      "Document model setup and license",
-      "Connect a local chat adapter",
-      "Measure cold and warm latency",
+      "Document the embedding and chat model setup and licenses",
+      "Connect the local chat adapter to a retrieved FAQ passage",
+      "Measure cold and warm latency for a supported FAQ answer",
     ],
-    test: "Answer a question offline and display a useful error if the model is missing.",
+    test: "Answer the pickup location with P, decline Sunday hours, and report missing local models separately.",
   },
   {
     day: 59,

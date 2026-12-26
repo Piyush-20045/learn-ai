@@ -1,0 +1,20 @@
+## Would you send the Sunday question to the model?
+
+The shop has a pickup address, a refund timeline and tracking instructions. Its FAQ never specifies Sunday hours. Before looking at scores, label “Where do I track my parcel?” and “Can someone else collect my order?” with a passage ID or no answer. The second question tests whether similarity to an order FAQ can trick the helper into stating a policy.
+
+The helper has two decisions. Retrieve one passage using the encoder and digest from the saved index. Below 0.40, decline immediately. Above or at the cutoff, send the question and that one passage to the local chat model. Ask for a JSON verdict. A valid positive verdict lets the application copy the answer sentence and attach the known passage ID. The model never writes a new shop policy. A positive verdict on an irrelevant passage can still produce a wrong answer. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+
+<details>
+<summary>Trace the four decisions before changing the cutoff</summary>
+
+For the location question, P scores 0.440 and supports “Collect at Café Luna.” For Sunday, P scores 0.305. The helper declines without calling chat. For tracking, O scores 0.774 and contains the instructions. For third-party pickup the best passage is O at 0.502. It discusses tracking a parcel. The retrieval cutoff alone would accept it. Read the saved verdict and decide whether the final answer is supported.
+
+An earlier adapter required the model to copy a whole sentence verbatim. It rejected “Café Luna” for differing from “Collect at Café Luna.” Checking a support verdict lets the application control the final wording. Preserve malformed replies as a separate diagnostic when monitoring a service.
+
+</details>
+
+## Run the project locally
+
+The default run replays recorded search scores and chat replies. For local inference, install Ollama, pull `all-minilm` and `qwen3.5:2b`, then run the Day 33 starter with `--live` to create `shop-live.json`. Save today's starter beside it as `helper.py` and run `python3 helper.py --live`. Once the weights and index are present, these requests use the local service. The live mode checks the embedding digest before scoring. A missing model or file is a setup failure. Fix it and rerun the same inputs.
+
+For Project 3, save the installed tags and licenses, one cited answer, one refusal and the verdict that caused each model-backed decision. Add the cold and warm comparison on Day 39. Preserve today's four judgments for regression tests.
