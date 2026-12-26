@@ -149,4 +149,39 @@ export const interviews = [
     "Check the last complete event, any in-stream error, elapsed time and local cancellation reason for that attempt. A missing terminal event alone does not identify the cause. Reproduce both failures and verify that neither writes a completed turn.",
     "A successful connection can still carry a failed generation. Keep each attempt separate until completion.",
   ],
+  [
+    "The cancelled request finishes after its replacement starts. Which line protects history?",
+    "After the read returns, compare the attempt token with the session owner before rendering or committing. Test with a late terminal event and assert the replacement owns the only saved pair.",
+    "Stopping a reader and authorizing a state update solve different problems.",
+  ],
+  [
+    "Someone ran the verifier and it passed without a chatbot installed. What did they demonstrate?",
+    "They ran its bundled transcript. Ask for a clean run of the release, the captured output and the checker invocation with that file. Corrupt one outcome and establish that the checker catches it.",
+    "A reproducible release includes setup, a runnable artifact and evidence from that artifact.",
+  ],
+  [
+    "A nearby passage gives a pickup address. Can the assistant promise Sunday collection?",
+    "Read the passage under the returned ID. It gives an address only. Ask for a source covering hours or decline the specific claim, and keep the query as an unsupported example.",
+    "A vector locates candidate evidence. The passage determines which claims it supports.",
+  ],
+  [
+    "A refactor doubles every query coordinate and rankings change. How would you investigate?",
+    "Run the scaling test with the same passage vectors. Log the dot product and both norms. Check for a raw dot product or an omitted norm, then confirm identical ordering and tie handling.",
+    "Positive scaling preserves direction, so cosine should preserve the order up to numerical ties.",
+  ],
+  [
+    "Search quality falls after a model upgrade, but vector lengths still match. What would you compare?",
+    "Compare corpus text, model tag and digest for indexing and querying. Rebuild a separate index using one pinned encoder and rerun a frozen query set before switching traffic.",
+    "Compatible shapes alone cannot establish a shared embedding space.",
+  ],
+  [
+    "The keyword system got a tracking paraphrase right with a score of zero. How can that happen?",
+    "Inspect every score and the secondary sort. All three passages tied at zero and O sorted first. Report the hit, then add a paraphrase whose relevant ID sorts last to test the explanation.",
+    "Inspect the scores behind a ranking and keep the tie rule reproducible.",
+  ],
+  [
+    "The team removed every false acceptance on the development set. Should the new threshold ship?",
+    "At 0.99 one answer is accepted, two supported queries are missed and one unsupported query is declined. Compare those costs with the prior setting and verify the choice on fresh labeled queries using the production encoder.",
+    "Choose a retrieval policy using error costs, coverage and evidence from the intended model.",
+  ],
 ];

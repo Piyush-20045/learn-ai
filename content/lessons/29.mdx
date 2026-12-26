@@ -1,0 +1,26 @@
+## Who owns the last line?
+
+A customer has seen “Checking” and pressed Stop. The next line from the provider says the answer is complete. Decide which conversation, if any, should receive it.
+
+Build a terminal chat using the shop from Day 22. Each session owns a list of completed pairs, one visible draft and one active attempt. The scripted provider receives the same ordered roles a chat adapter would send. Look at the third request before running the demo. Predict the answer if you omit the second assistant message.
+
+<details>
+<summary>Trace the third request and the fourth attempt</summary>
+
+The third request contains the system instruction, two completed pairs and “Repeat the location”. The replay selects the last assistant message, “Café Luna.” Dropping that message makes it repeat “Ready for pickup.” A plausible sentence can reveal a history assembly bug.
+
+The fourth request displays “Checking” and waits for another line. Stop retires the attempt and cancels its task. The draft may remain visible as a cancelled preview. History still contains six messages in three pairs. The next session has an independent list.
+
+</details>
+
+## Put the check beside the write
+
+The request builder keeps recent whole pairs within Day 23’s 1,024-unit window and reserves 200 units for a reply. In replay, each message costs four units plus its UTF-8 byte count. A live client needs the actual tokenizer and chat formatting. Trimming the outgoing request leaves saved history intact.
+
+Follow one line from the reader through Day 24’s decoder. The reader buffers bytes through a newline, including a split inside “é”. The decoder checks fields and completion. After the await, the consumer compares the attempt token, appends the delta, renders the draft and saves a pair only on the terminal event. Those writes have no intervening await. A replacement task starts with a fresh draft.
+
+An idle timeout wraps each read so a silent provider can fail while the client is waiting. A stream that keeps sending small updates can run longer than that interval. For a paid service, decide on a separate total deadline. A live HTTP adapter also owns a response handle and should close it during cleanup. [Python task cancellation and timeouts](https://docs.python.org/3/library/asyncio-task.html)
+
+## Acceptance run
+
+Use Python 3.11 or newer. Save the starter as `chatbot.py`. Narrate three completed turns, Stop during the fourth and open the fresh session. Point to one partial update before its final answer. If the new session reports a pair, inspect the ownership of the history list. If the screen shows “CheckingCafé”, inspect the reset at the start of an attempt. Keep this file for tomorrow’s release check.

@@ -1,0 +1,44 @@
+## Is there enough evidence to answer?
+
+The shop wants fewer wrong answers about Sunday pickup. The retrieval team proposes raising the minimum cosine score from 0.80 to 0.85. Use yesterday’s frozen judgments and scores. Predict which users gain or lose an answer before running the threshold sweep. The decision uses the full score and accepts equality.
+
+<details>
+<summary>Trace a false match and an unanswered query</summary>
+
+Q3 points mostly toward pickup. Its best score is 5 divided by the square root of 26, about 0.981. Both cutoffs accept P. P states the location but says nothing about Sundays. This is a false match even though the topic is correct.
+
+Q4 has an answer in O and a top score of exactly 0.80. It passes at 0.80 and goes unanswered at 0.85. Q1 crosses the same boundary. At 0.85 the system accepts two of four queries, with only one supported acceptance. At 0.99 just Q2 passes. Precision among accepted answers becomes 1/1, while only one of the three supported questions gets an answer.
+
+</details>
+
+## Weekly mock interview
+
+Give yourself three minutes. Your interviewer asks, “Precision rose to 100%. Should we launch?” Sketch the four decisions with IDs, scores, evidence and outcomes. Explain the cost of inventing shop hours and the cost of sending a supported tracking question to a person. Choose a provisional policy for this shop and name the measurement that could change your mind.
+
+<details>
+<summary>Score your explanation out of five</summary>
+
+Give yourself one point for each concrete piece of evidence you can produce.
+
+- Label the four cases from the passage text before discussing a threshold.
+- Show why Q3 is a false match even at 0.85.
+- Show why Q4 loses a supported answer at that same cutoff.
+- Report the accepted count and the missed supported count alongside precision.
+- Propose a test on fresh paraphrases and unsupported requests with the actual encoder. The four cases influenced your choice and are now development cases.
+
+If no cutoff meets the product goal, inspect passage coverage. Adding verified hours could make Q3 answerable and would require a new corpus revision and new judgments. For Day 36, keep the current corpus fixed and route unsupported questions to an explicit fallback. [Decision threshold evaluation](https://scikit-learn.org/stable/modules/classification_threshold.html)
+
+</details>
+
+## Check the decision against a real encoder
+
+We also embedded the four frozen queries with the Day 33 local model and searched its saved index. Compare the top result from that run with the passage judgment.
+
+| Query | Relevant ID | Live first ID | Live cosine |
+| --- | --- | --- | --- |
+| Q1 · collect location | P | P | 0.440 |
+| Q2 · reimbursement | R | R | 0.504 |
+| Q3 · Sunday collection | None | P | 0.305 |
+| Q4 · shipment movement | O | O | 0.411 |
+
+At 0.80 this live system would decline all four. A cutoff of 0.40 happens to separate them on this corpus. Explain to your interviewer why those same four examples cannot estimate how often 0.40 will succeed on new questions. Save the model digest, corpus revision, full-precision scores and decision rule when repeating the comparison.

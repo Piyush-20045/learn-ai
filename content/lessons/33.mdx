@@ -1,0 +1,22 @@
+## Can yesterday’s index serve today’s model?
+
+A model update keeps the vector length unchanged. Decide whether yesterday’s FAQ index is safe to query. An index records a corpus revision, exact passage text, stable IDs, encoder name, model digest and dimensions. Two encoders can use the same number of coordinates while assigning different representations to the same text.
+
+Run the offline path first. Predict the result of pairing a three-coordinate query marked hand-v2 with the saved hand-v1 rows.
+
+<details>
+<summary>Follow the manifest and row checks</summary>
+
+The input order is P, R, O. Three validated rows attach to those IDs in that order. The JSON round trip preserves the mapping. The model and digest check rejects hand-v2 even though its query fits three coordinates. Restore hand-v1 and shorten the query to two coordinates to reach the dimension error. A missing response row must stop the build before any ID is paired with the wrong text.
+
+</details>
+
+## Build a live index locally
+
+Start Ollama, run `ollama pull all-minilm` once, and save the starter as `router.py`. Run `python3 router.py --live` in a scratch folder. The script writes or replaces `shop-live.json` after a successful batch. With no argument it uses the hand-assigned vectors and performs an in-memory JSON round trip.
+
+The live path reads the installed tag and digest, then sends the three passages and one query in a single ordered input list. Disabling truncation surfaces oversized inputs. It checks the digest again before accepting the query. During a production rebuild keep the encoder pinned and publish the completed index as a new revision. [Ollama embed API](https://docs.ollama.com/api/embed) and [installed model metadata](https://docs.ollama.com/api/tags)
+
+On our local all-minilm run (digest prefix `1b226e2802db`), the vectors had 384 coordinates. “Where can I collect it?” ranked P at 0.440, O at 0.272 and R at 0.170. Tomorrow’s small vectors make the arithmetic inspectable. Applying their 0.80 cutoff to this live result would discard the correct pickup passage.
+
+Change P to a new pickup location. Decide what you would put in a new corpus revision and which saved rankings now need to be measured again.

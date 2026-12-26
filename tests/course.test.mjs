@@ -64,6 +64,13 @@ test("all published Python examples run", () => {
     "reader closed\ncancelled\nstale 1\nexpired 2\ndraft Café",
     "('ok', 3, 600)\n('stop', 1, 100)\n('exhausted', 3, 600)\n('deadline', 2, 300)",
     "failed: partial record 'Café'\nfailed: deadline 'Café'\ncomplete 'Café Luna.'\n[('Where is it?', 'Café Luna.')]",
+    "draft Ready for pickup.\nsaved 1\ndraft Café\ndraft Café Luna.\nsaved 2\ndraft Café Luna.\nsaved 3\ndraft Checking\ncancelled 3\nnew 0\ndraft Checking\nidle timeout 0",
+    "PASS: 3 saved, fourth cancelled, fresh session empty, silent read expired",
+    "collection point pickup overlap 4\nwhen will money return pickup overlap 0\nP Pickup location? Collect at Café Luna.",
+    "[4, 0, 3] 0.8\n[8, 0, 6] 0.8\n[1, 0, 0] 1.0\n[0, 1, 0] 0.0\n[0, 0, 0] zero vector",
+    "shop-v1 hand-v1 3 ['P', 'R', 'O']",
+    "Q1 P keyword [('P', 1), ('O', 0), ('R', 0)] cosine [('P', 0.8), ('O', 0.6), ('R', 0.0)]\nQ2 R keyword [('O', 0), ('P', 0), ('R', 0)] cosine [('R', 1.0), ('O', 0.0), ('P', 0.0)]\nQ3 None keyword [('P', 1), ('O', 0), ('R', 0)] cosine [('P', 0.981), ('O', 0.196), ('R', 0.0)]\nQ4 O keyword [('O', 0), ('P', 0), ('R', 0)] cosine [('O', 0.8), ('P', 0.6), ('R', 0.0)]",
+    "threshold 0.8\nQ1 P P 0.8\nQ2 R R 1.0\nQ3 None P 0.981\nQ4 O O 0.8\nthreshold 0.85\nQ1 P None 0.8\nQ2 R R 1.0\nQ3 None P 0.981\nQ4 O None 0.8\nthreshold 0.99\nQ1 P None 0.8\nQ2 R R 1.0\nQ3 None None 0.981\nQ4 O None 0.8",
   ];
   assert.deepEqual(
     labs.map((l) =>
@@ -139,4 +146,94 @@ assert replay([(5, first + b'{"error":"busy"}\n')]) == ("failed: busy", "Café")
 limited = b'{"message":{"content":""},"done":true,"done_reason":"length"}\n'
 assert replay([(5, limited)])[0] == "failed: unfinished generation"
 assert history == [(question, "Café Luna.")]`);
+});
+
+test("interrupted, malformed and superseded attempts cannot commit history", () => {
+  checkLab(29, String.raw`
+async def boundaries():
+    session = Session()
+    def chunks(parts):
+        def connect(messages):
+            reader = asyncio.StreamReader()
+            for part in parts:
+                reader.feed_data(part)
+            reader.feed_eof()
+            return reader
+        return connect
+    prefix = frame("Café")
+    split = prefix.index("é".encode()) + 1
+    for tail, reason in [(b'{"error":"busy"}\n', "busy"), (b'{', "partial record"),
+                         (b'', "missing done")]:
+        try:
+            await session.start("Pickup?", chunks([prefix[:split], prefix[split:], tail]))
+        except ValueError as error:
+            assert str(error) == reason
+        else:
+            raise AssertionError("failed attempt succeeded")
+        assert session.draft == "Café" and session.history == []
+
+    waiting = asyncio.Event()
+    class LateReader:
+        async def readline(self):
+            waiting.set()
+            try:
+                await asyncio.Future()
+            except asyncio.CancelledError:
+                return frame("obsolete", True)
+    old = session.start("Old?", lambda _: LateReader())
+    await waiting.wait()
+    await session.start("Retry?", chunks([frame("accepted", True) * 2]))
+    with suppress(asyncio.CancelledError):
+        await old
+    # Also replay a queued stale completion directly at the ownership check.
+    await session.read(object(), [{"content": "Old?"}], chunks([frame("obsolete", True)]), 1)
+    assert session.history == [("Retry?", "accepted")] and session.draft == "accepted"
+    assert len(session.messages("?", budget=240)) == 2
+    assert len(session.messages("?")) == 4
+    try:
+        session.messages("x"*1024)
+    except ValueError as error:
+        assert str(error) == "shorten question"
+    else:
+        raise AssertionError("oversized question accepted")
+asyncio.run(boundaries())`);
+});
+
+test("release checker detects a bad outcome and a missing partial update", () => {
+  checkLab(30, `
+for old, new, reason in [("cancelled 3", "cancelled 4", "check session outcomes"),
+                         ("draft Café\\n", "", "check displayed drafts")]:
+    try:
+        verify(fixture.replace(old, new))
+    except ValueError as error:
+        assert reason in str(error)
+    else:
+        raise AssertionError("corrupt release passed")`);
+});
+
+test("incompatible embeddings cannot enter an index or query it", () => {
+  checkLab(33, `
+for operation, reason in [
+    (lambda: build("m", "v", [[1]]), "row count mismatch"),
+    (lambda: build("m", "v", [[1], [0, 1], [1]]), "dimension mismatch"),
+    (lambda: build("m", "v", [[1], [0], [1]]), "zero vector"),
+    (lambda: build("m", "v", [[1], [float("nan")], [1]]), "nonfinite coordinate"),
+    (lambda: check_query(index, "illustrative", "hand-v2", [4, 0, 3]), "model version mismatch"),
+    (lambda: check_query(index, "illustrative", "hand-v1", [4, 0]), "dimension mismatch"),
+]:
+    try:
+        operation()
+    except ValueError as error:
+        assert str(error) == reason
+    else:
+        raise AssertionError("invalid vector accepted")
+assert cosine([-1, 0], [1, 0]) == -1`);
+});
+
+test("ties use stable IDs and the acceptance boundary includes equality", () => {
+  checkLab(35, `
+faqs = dict(reversed(list(faqs.items())))
+assert retrieve("missing", [1, 1, 1])[0] == [("O", 0), ("P", 0), ("R", 0)]
+assert [key for key, _ in retrieve("missing", [1, 1, 1])[1]] == ["O", "P", "R"]
+assert decide(0.8, "P", 0.8) == "P" and decide(0.8, "P", 0.85) is None`);
 });

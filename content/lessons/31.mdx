@@ -1,0 +1,20 @@
+## “Where can I collect it?”
+
+The shop has three passages. P gives the pickup location, R gives a refund timeline and O explains how to track an order. Store each question with its answer so retrieving an ID also retrieves the supporting text. Choose a passage for “Where can I collect it?” and one for “When will I be reimbursed?” Which answer would you quote?
+
+An embedding model turns passage text and query text into numeric vectors. Search compares the query with the passage vectors and returns IDs. The model can place paraphrases near each other even when their words differ. [Ollama’s embedding guide](https://docs.ollama.com/capabilities/embeddings)
+
+## Predict one coordinate
+
+For arithmetic you can check by hand, give the axes names in this order: pickup, refund, tracking. P points along pickup. Our illustrative query “collection point” gets four pickup units and three tracking units. A refund question gets five refund units. Predict each query’s overlap with P before running the starter.
+
+<details>
+<summary>Multiply corresponding coordinates</summary>
+
+For the first query the products are 4 × 1, 0 × 0 and 3 × 0. Their sum is 4. For the refund query all three products are zero. Looking up P returns the text naming Café Luna. These coordinates were assigned for the exercise. A trained model learns its own axes, and a single coordinate usually has no convenient topic label.
+
+</details>
+
+## Where would you draw the answer boundary?
+
+Try “Can I collect it on Sunday?” It shares a topic and a verb with P. Underline the part of P that establishes opening hours. If you cannot find it, record “no supporting passage”. Keep that judgment for the weekly interview. It tests a different question from whether the two texts discuss pickup.

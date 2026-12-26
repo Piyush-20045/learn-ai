@@ -1,0 +1,20 @@
+## Beat a baseline you can inspect
+
+Read the three FAQ passages before revealing the scores. Write one relevant ID for each query on paper. Use an empty relevance set when the corpus cannot supply an answer. Freeze those judgments before comparing methods. The starter includes the reference judgments so everyone can grade the same four cases.
+
+The keyword baseline counts distinct shared words after case folding. Exact vector search visits every passage, scores cosine, sorts descending and breaks ties by ascending ID. Both return three rows. With only three passages, finding a relevant ID somewhere in the list tells you little. Decide whether the **first** ID would help the customer.
+
+<details>
+<summary>Explain the refund win and the tracking tie</summary>
+
+Q2 asks “When will I be reimbursed?” It shares no tokens with the refund passage. All keyword scores are zero, so alphabetical ID order returns O, P, R. The fixture query points along the refund axis and cosine returns R first at 1.0.
+
+Q4 also has no lexical overlap. O wins the tie and happens to be relevant. Its cosine score is 4/5 and P follows at 3/5. Counting Q4 as a keyword success is correct under the declared rule. Claiming the baseline understood “shipment” would misread the evidence.
+
+</details>
+
+## Account for the denominator
+
+Of the three answerable cases, keyword puts the labeled ID first twice and the hand-assigned vectors do so three times. The fourth case, Q3, asks about Sunday hours. Both methods can rank P first while leaving the question unsupported. Keep the scores and IDs for tomorrow’s threshold decision.
+
+Replace “collect” in P with “pick up”. Predict the change for Q1 and rerun. In a live experiment, re-embed the edited passage and bump the corpus version before comparing. The illustrative vectors stay fixed until you edit them.

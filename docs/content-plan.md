@@ -17,11 +17,11 @@ The original starters ran, but running them alone left several questions unanswe
 
 ## Next batch
 
-**Days 29–35** — finish the streaming chatbot and start FAQ retrieval.
+**Days 36–42** — ship the offline FAQ helper and reproduce exact retrieval in SQL.
 
-- Days 29–30 integrate the Week 4 components. Demonstrate three completed turns, cancel the fourth, then open an empty session. Include a clean-folder setup check and a short release demo.
-- Days 31–32 compare paraphrases with unrelated questions. Use small, clearly labeled illustrative vectors for cosine arithmetic, including a zero-vector failure.
-- Days 33–35 build a versioned FAQ index and exact search. Keep a runnable offline fixture distinct from live embedding results. Freeze relevant document IDs before comparing keyword and semantic retrieval. Diagnose one false match and one unanswered question in the weekly mock interview.
+- Day 36 joins the shop-v1 index to a local chat adapter. Return the supporting ID and verify the fallback for Sunday hours. Align the third project checklist with the curriculum while preserving saved checklist positions.
+- Days 37–39 compare model cards, licenses, context and quantization. Record hardware, actual resident memory, cold and warm timing, answer support and the exact model digest. Keep replay timings separate from model performance.
+- Days 40–42 persist the same IDs and passages in PostgreSQL with pgvector. Reject a wrong dimension and a missing source. Compare the exact top three with Python, including ties and cosine distance sort direction.
 
 ## Later weeks
 
@@ -54,4 +54,8 @@ Days 20–21 finish Week 3. On ten frozen synthetic tickets, majority, rules and
 
 Days 22–28 finish Week 4. The synthetic follow-up “Where is it?” refers to Café Luna in A and platform 3 in B. Day 23 uses Day 10’s 1,024-token window. Days 24 and 28 share the text-only chatStream decoder. Day 25 displays snapshots, Day 26 cancels a real asyncio task with simulated late events and Day 27 uses a virtual retry clock. Day 28 saves one pair after truncation, a deadline and an explicit restart. No live model is needed for these replays.
 
-For Day 29, combine the separate components. Protect writes with the active attempt ID, time out silent reads and accept a complete answer only once. Keep failed drafts out of history. Reuse the stream tests, including the split UTF-8 character and a mid-stream error. Verify the second project checklist. For Day 31, turn the synthetic shop’s pickup, refund and order questions into an FAQ corpus.
+Days 29–30 finish Project 2. The terminal replay uses session-owned attempts, a bounded message history and a read timeout. Three accepted turns precede a cancelled fourth. A fresh session times out with no saved pair. Day 30 ships the clean-folder transcript. Repeat the capture before checking a new release.
+
+Days 31–35 use shop-v1. P is pickup at Café Luna, R is the five-day refund timeline and O is order tracking. The frozen judgments for Q1–Q4 are P, R, no supporting passage, O. Keyword top-one hits 2/3 answerable cases, including a zero-score tie on Q4. Hand-assigned vectors hit 3/3. At 0.85 they falsely accept Q3 and miss Q1 and Q4.
+
+The separate local all-minilm:latest run used digest `1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef` and 384 dimensions. Live top IDs and rounded cosines were P 0.440, R 0.504, P 0.305 and O 0.411 in query order. For Day 36 keep these as development observations. Which threshold handles fresh unsupported pickup questions, and does the generator limit its answer to the retrieved passage? Label new cases before running either component.

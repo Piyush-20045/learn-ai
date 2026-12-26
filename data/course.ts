@@ -86,6 +86,12 @@ const references: [number, string, string][] = [
     "Ollama \u00b7 Streaming",
     "https://docs.ollama.com/capabilities/streaming",
   ],
+  [30, "Python · Async task cancellation", "https://docs.python.org/3/library/asyncio-task.html"],
+  [31, "Ollama · Embeddings", "https://docs.ollama.com/capabilities/embeddings"],
+  [32, "scikit-learn · Cosine similarity", "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html"],
+  [33, "Ollama · Embed API", "https://docs.ollama.com/api/embed"],
+  [34, "Ollama · Semantic search", "https://docs.ollama.com/capabilities/embeddings"],
+  [35, "scikit-learn · Decision thresholds", "https://scikit-learn.org/stable/modules/classification_threshold.html"],
   [
     36,
     "Ollama \u00b7 Embeddings",
@@ -336,7 +342,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 28 ? "Published" : "Planned",
+    status: day <= 35 ? "Published" : "Planned",
   };
 });
 export type Lesson = (typeof lessons)[number];

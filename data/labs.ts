@@ -92,6 +92,267 @@ def events(chunks):
     raise ValueError("partial record" if pending else "missing done")
 `;
 
+const chatbot = String.raw`
+import asyncio
+from contextlib import suppress
+
+class Session:
+    def __init__(self):
+        self.history = []
+        self.active = None
+        self.task = None
+        self.draft = ""
+
+    def messages(self, question, budget=1024, reserve=200):
+        system = {"role": "system", "content": "Use the shop conversation."}
+        current = {"role": "user", "content": question}
+        # Deterministic replay estimate. Use the model tokenizer in a live adapter.
+        def cost(message):
+            return 4 + len(message["content"].encode("utf-8"))
+        free = budget - reserve - cost(system) - cost(current)
+        if free < 0:
+            raise ValueError("shorten question")
+        kept = []
+        for user, reply in reversed(self.history):
+            pair = [{"role": "user", "content": user},
+                    {"role": "assistant", "content": reply}]
+            size = sum(cost(m) for m in pair)
+            if size > free:
+                break
+            kept.append(pair)
+            free -= size
+        return [system, *(m for pair in reversed(kept) for m in pair), current]
+
+    def start(self, question, connect, timeout=2):
+        messages = self.messages(question)
+        self.stop()
+        attempt = object()
+        self.active = attempt
+        self.draft = ""
+        self.task = asyncio.create_task(self.read(attempt, messages, connect, timeout))
+        return self.task
+
+    def stop(self):
+        self.active = None
+        if self.task and not self.task.done():
+            self.task.cancel()
+
+    async def read(self, attempt, messages, connect, timeout):
+        try:
+            reader = connect(messages)
+            while True:
+                line = await asyncio.wait_for(reader.readline(), timeout)
+                if self.active is not attempt:
+                    return
+                if not line:
+                    raise ValueError("missing done")
+                if not line.strip() and line.endswith(b"\n"):
+                    continue
+                delta, done = next(events([line]))
+                self.draft += delta
+                print("draft", self.draft)
+                if done:
+                    self.history.append((messages[-1]["content"], self.draft))
+                    print("saved", len(self.history))
+                    return
+        finally:
+            if self.active is attempt:
+                self.active = None
+
+def replay_reader(messages):
+    # Scripted provider reads the messages actually sent by the client.
+    question = messages[-1]["content"]
+    prior = [m["content"] for m in messages if m["role"] == "assistant"]
+    replies = {"Find order 7": ["Ready for pickup."],
+               "Where is it?": ["Café", " Luna."] if prior else ["Which order?"],
+               "Repeat the location": prior[-1:] or ["Which order?"]}
+    reader = asyncio.StreamReader()
+    if question in replies:
+        parts = replies[question]
+        wire = b"".join(frame(part, i == len(parts)-1) for i, part in enumerate(parts))
+        split = wire.find("é".encode()) + 1
+        reader.feed_data(wire[:split])
+        reader.feed_data(wire[split:])
+        reader.feed_eof()
+    else:
+        reader.feed_data(frame("Checking"))
+        # An open, silent connection lets us exercise Stop and the idle timeout.
+    return reader
+
+async def demo():
+    chat = Session()
+    for question in ("Find order 7", "Where is it?", "Repeat the location"):
+        await chat.start(question, replay_reader)
+    task = chat.start("Check again", replay_reader)
+    while not chat.draft and not task.done():
+        await asyncio.sleep(0)
+    chat.stop()
+    with suppress(asyncio.CancelledError):
+        await task
+    print("cancelled", len(chat.history))
+    fresh = Session()
+    print("new", len(fresh.history))
+    try:
+        await fresh.start("Check again", replay_reader, timeout=0.05)
+    except TimeoutError:
+        print("idle timeout", len(fresh.history))
+
+if __name__ == "__main__":
+    asyncio.run(demo())
+`;
+
+const releaseCheck = String.raw`
+from pathlib import Path
+import sys
+
+# A saved synthetic demo transcript, used when no path is supplied.
+fixture = """draft Ready for pickup.
+saved 1
+draft Café
+draft Café Luna.
+saved 2
+draft Café Luna.
+saved 3
+draft Checking
+cancelled 3
+new 0
+draft Checking
+idle timeout 0"""
+
+def verify(transcript):
+    lines = transcript.splitlines()
+    outcomes = [line for line in lines if not line.startswith("draft ")]
+    expected = ["saved 1", "saved 2", "saved 3", "cancelled 3", "new 0", "idle timeout 0"]
+    if outcomes != expected:
+        raise ValueError("check session outcomes: " + repr(outcomes))
+    if lines != fixture.splitlines():
+        raise ValueError("check displayed drafts")
+    print("PASS: 3 saved, fourth cancelled, fresh session empty, silent read expired")
+
+if __name__ == "__main__":
+    transcript = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else fixture
+    verify(transcript)
+`;
+
+const shopFaq = String.raw`
+# Stable IDs. Each indexed passage contains its question and supported answer.
+faqs = {
+    "P": "Pickup location? Collect at Café Luna.",
+    "R": "Refund timeline? Money returns within five days.",
+    "O": "Order status? Track the parcel in your account.",
+}
+# Hand-assigned teaching coordinates: pickup, refund, tracking.
+vectors = {"P": [1, 0, 0], "R": [0, 1, 0], "O": [0, 0, 1]}
+`;
+
+const cosineMath = String.raw`
+from math import hypot, isfinite
+
+def cosine(left, right):
+    if len(left) != len(right):
+        raise ValueError("dimension mismatch")
+    if not all(isfinite(x) for x in [*left, *right]):
+        raise ValueError("nonfinite coordinate")
+    a, b = hypot(*left), hypot(*right)
+    if not a or not b:
+        raise ValueError("zero vector")
+    return sum((x / a) * (y / b) for x, y in zip(left, right))
+`;
+
+const embeddingIndex = String.raw`
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+def build(model, digest, rows):
+    if len(rows) != len(faqs):
+        raise ValueError("row count mismatch")
+    dimensions = len(rows[0])
+    for row in rows:
+        if len(row) != dimensions:
+            raise ValueError("dimension mismatch")
+        cosine(row, row)  # also rejects nonfinite and zero vectors
+    return {"corpus": "shop-v1", "model": model, "digest": digest,
+            "dimensions": dimensions, "passages": faqs,
+            "vectors": dict(zip(faqs, rows))}
+
+def check_query(index, model, digest, query):
+    if (model, digest) != (index["model"], index["digest"]):
+        raise ValueError("model version mismatch")
+    if len(query) != index["dimensions"]:
+        raise ValueError("dimension mismatch")
+    cosine(query, query)
+
+def api(endpoint, payload=None):
+    base = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+    body = json.dumps(payload).encode() if payload is not None else None
+    request = Request(base + "/api/" + endpoint, data=body,
+                      headers={"Content-Type": "application/json"})
+    with urlopen(request, timeout=60) as response:
+        return json.load(response)
+
+def model_digest(model):
+    for item in api("tags")["models"]:
+        if item["name"] == model:
+            return item["digest"]
+    raise ValueError("install the requested model tag first")
+
+def live_index(model, question):
+    digest = model_digest(model)
+    texts = [*faqs.values(), question]
+    result = api("embed", {"model": model, "input": texts, "truncate": False})
+    rows = result["embeddings"]
+    if len(rows) != len(texts):
+        raise ValueError("row count mismatch")
+    index = build(model, digest, rows[:-1])
+    check_query(index, model, model_digest(model), rows[-1])
+    return index, rows[-1]
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--live"]:
+        index, query = live_index("all-minilm:latest", "Where can I collect it?")
+        Path("shop-live.json").write_text(json.dumps(index), encoding="utf-8")
+        print("live", index["digest"], index["dimensions"])
+        print(sorted(((key, cosine(query, v)) for key, v in index["vectors"].items()),
+                     key=lambda pair: (-pair[1], pair[0])))
+    else:
+        index = build("illustrative", "hand-v1", list(vectors.values()))
+        restored = json.loads(json.dumps(index))
+        check_query(restored, "illustrative", "hand-v1", [4, 0, 3])
+        print(restored["corpus"], restored["digest"], restored["dimensions"], list(restored["vectors"]))
+`;
+
+const judgments = String.raw`
+# Freeze judgments by reading the passages before inspecting any ranking.
+# None means the corpus cannot supply the requested fact.
+cases = [
+    ("Q1", "Where can I collect it?", "P", [4, 0, 3]),
+    ("Q2", "When will I be reimbursed?", "R", [0, 5, 0]),
+    ("Q3", "Can I collect it on Sunday?", None, [5, 0, 1]),
+    ("Q4", "Has my shipment moved?", "O", [3, 0, 4]),
+]
+`;
+
+const exactSearch = String.raw`
+import re
+
+def words(text):
+    return set(re.findall(r"\w+", text.casefold()))
+
+def ranking(scores):
+    return sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))[:3]
+
+def retrieve(text, query):
+    tokens = words(text)
+    keyword = {key: len(tokens & words(passage)) for key, passage in faqs.items()}
+    semantic = {key: cosine(query, vector) for key, vector in vectors.items()}
+    return ranking(keyword), ranking(semantic)
+`;
+
+const shopSearch = shopFaq + cosineMath + judgments + exactSearch;
+
 export const labs = [
   {
     code: 'ticket = "Please refund my order"\nneeds_billing = "refund" in ticket.lower()\nif needs_billing:\n    label = "billing"\nelse:\n    label = "unknown"\nprint(label)',
@@ -814,6 +1075,101 @@ print(history)`,
     questions: [
       ["What must survive a failed stream?", "Preserve completed history and keep the pending question available for retry. Mark the partial answer failed outside history."],
       ["Why is restarting different from resuming?", "A fresh generation may repeat or change earlier words. Only a protocol with a supported continuation position can reliably resume the same stream."],
+    ],
+  },
+  {
+    code: chatStream + chatbot,
+    exercise: "Trace the request for the third turn, including every role. Replace the first saved location with Gate 4 before asking for it again. Then inject an error record after a draft and explicitly restart the question.",
+    stretch: "Simulate a reader that delivers a late final line after Stop. Check ownership immediately before updating the display or history. Describe where a live adapter would close its HTTP response.",
+    verify: "The release replay saves pairs 1, 2 and 3. The fourth displays Checking and is cancelled at three pairs. A fresh session starts at zero and a silent read expires at zero. A failed attempt adds no pair.",
+    questions: [
+      ["When does a fragment become conversation history?", "Only the current attempt can commit a completed user and assistant pair. Visible fragments belong to the draft."],
+      ["What expires when the provider goes silent?", "The pending read has an idle timeout. Each successful read starts a new interval. A total request deadline would also bound a slow trickle."],
+    ],
+  },
+  {
+    code: releaseCheck,
+    exercise: "Run the two-file clean-folder release in the lesson. Save the actual transcript, check it and record a short terminal demo explaining one failure. In a copy change cancelled 3 to cancelled 4.",
+    stretch: "Remove only the first Café draft line. Explain why checking the final session counts alone would approve a broken streaming display.",
+    verify: "The original capture passes. An extra committed turn raises check session outcomes. A missing partial update raises check displayed drafts.",
+    questions: [
+      ["Which input makes the check evidence about this release?", "Pass the transcript captured from the clean run. Running with no path checks only the built-in example."],
+      ["Why record the execution mode?", "An offline replay proves client behavior on known bytes. To assess a live model, record its version, request, output and timing separately."],
+    ],
+  },
+  {
+    code: shopFaq + `
+# Read the coordinate of each question along the pickup axis.
+queries = {"collection point": [4, 0, 3], "when will money return": [0, 5, 0]}
+for text, coordinates in queries.items():
+    overlap = sum(x*y for x, y in zip(coordinates, vectors["P"]))
+    print(text, "pickup overlap", overlap)
+print("P", faqs["P"])`,
+    exercise: "Choose the passage that supports each query before inspecting the vectors. Assign coordinates to “Can I collect this Sunday?” and underline the words in P that would support an opening-hours answer.",
+    stretch: "Change the units on the pickup axis by a factor of ten for the queries. Trace what happens to the printed overlaps and explain why a raw score needs a scale convention.",
+    verify: "The pickup overlaps are 4 and 0. The passage supports a location. It supplies no Sunday hours, even if your new query has a large pickup coordinate.",
+    questions: [
+      ["What gets stored under a passage ID?", "The searchable question and answer, their vector and enough provenance to regenerate it. The ID retrieves the exact supporting text."],
+      ["Why embed a new query with the same model?", "Its coordinates must use the same learned space as the passages. Two models can produce the same dimension count with different meanings."],
+    ],
+  },
+  {
+    code: cosineMath + `
+pickup = [1, 0, 0]
+for v in ([4, 0, 3], [8, 0, 6], pickup, [0, 1, 0], [0, 0, 0]):
+    try:
+        print(v, cosine(pickup, v))
+    except ValueError as error:
+        print(v, error)`,
+    exercise: "Write the dot product and both lengths for [4,0,3] versus pickup. Scale the first vector by two. Try an opposite direction and a two-coordinate vector.",
+    stretch: "Write a failing input for an implementation that silently truncates with zip. Explain how that bug could survive tests on identical vectors.",
+    verify: "Both scaled queries score 0.8. Identical and orthogonal unit vectors score 1 and 0. Opposite directions score −1. Zero length and unequal dimensions produce distinct errors.",
+    questions: [
+      ["Why can doubling a query leave cosine unchanged?", "A positive scale multiplies the numerator and the query length equally. Direction stays fixed."],
+      ["Why reject an empty or zero embedding?", "Its norm is zero and it has no direction. Reject it before ranking and inspect the encoder or input."],
+    ],
+  },
+  {
+    code: shopFaq + cosineMath + embeddingIndex,
+    exercise: "Round-trip the offline index through JSON. Change only the query digest to hand-v2, then restore it and remove one coordinate. Record which guard fails first in each run.",
+    stretch: "Run the optional live path and save shop-live.json. Inspect the passage IDs, digest, dimensions and first result. Change an answer and explain which artifacts must be rebuilt.",
+    verify: "Replay prints shop-v1 hand-v1 3 and IDs P, R, O. The two incompatible queries fail with model version mismatch and dimension mismatch. Live scores depend on the installed model.",
+    questions: [
+      ["What belongs in the index manifest?", "Record the corpus revision, embedding model and digest, dimension, stable IDs and the exact passage text used as input."],
+      ["Why validate the number of returned rows before assigning IDs?", "An incomplete batch can silently lose a passage when zipped. Reject it before writing an index."],
+    ],
+  },
+  {
+    code: shopSearch + `
+for case, text, gold, query in cases:
+    keyword, semantic = retrieve(text, query)
+    print(case, gold, "keyword", keyword, "cosine", [(k, round(s, 3)) for k, s in semantic])`,
+    exercise: "Hide the query coordinates and label each query from the passage text. Compare the first ID and score from each method. Count top-one hits only on the three answerable cases and explain every tie.",
+    stretch: "Reorder the corpus and rerun. Then remove the word collect from P. Identify which ranking changes and which fixture would have to be regenerated in a live system.",
+    verify: "Keyword retrieves the labeled ID first for Q1 and Q4 (2/3). Cosine does so for Q1, Q2 and Q4 (3/3). Q4 has zero lexical overlap with every passage. Report its accidental keyword hit.",
+    questions: [
+      ["Why keep the keyword baseline?", "It provides a cheap comparison on the same passages and labels. Inspect ties and exact identifiers to see where each method earns its hits."],
+      ["How much scoring work does exact cosine search require?", "For N passages of dimension d the scan takes O(Nd). This example also sorts all N scores before slicing three results."],
+    ],
+  },
+  {
+    code: shopSearch + `
+def decide(score, key, threshold):
+    return key if score >= threshold else None
+
+for threshold in (0.80, 0.85, 0.99):
+    print("threshold", threshold)
+    for case, text, gold, query in cases:
+        _, hits = retrieve(text, query)
+        key, score = hits[0]
+        prediction = decide(score, key, threshold)
+        print(case, gold, prediction, round(score, 3))`,
+    exercise: "Make a four-row decision table before running. At 0.85 diagnose Q3 and Q4 using their passage text. At 0.99 count correct accepted answers, false matches, missed answers and correct abstentions.",
+    stretch: "Write one new answerable and one unsupported pickup query, label them from the corpus, then reserve them for a future model run. Keep development and held-out results in separate tables.",
+    verify: "At 0.85 Q3 still returns P and Q4 goes unanswered. At 0.99 only Q2 is accepted correctly. One unsupported question is declined and two supported questions go unanswered.",
+    questions: [
+      ["Which denominator belongs under accepted-answer precision?", "All accepted answers, including unsupported matches. Report coverage and missed supported questions alongside it."],
+      ["What should stay fixed when comparing thresholds?", "Use the same passage snapshot, model, query scores and prewritten relevance judgments. Use fresh labels for an independent evaluation after tuning."],
     ],
   },
 ];

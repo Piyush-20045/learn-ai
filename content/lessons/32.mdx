@@ -1,0 +1,18 @@
+## Two lengths, one direction
+
+Yesterday’s raw overlap rewards a larger coordinate. A retry returns a query vector twice as long with the same proportions. Decide whether that should change the first FAQ shown to the customer.
+
+Cosine divides a dot product by the product of both vector lengths. You can also normalize each vector first and then take their dot product, as the starter does. Predict the results for pickup compared with itself, the refund axis and a zero vector. [Cosine similarity definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html)
+
+<details>
+<summary>Trace the pickup score before and after scaling</summary>
+
+The length of [4, 0, 3] is the square root of 16 + 9, or 5. Pickup has length 1. Their dot product is 4, so cosine is 4/5. For [8, 0, 6], the dot product is 8 and the length is 10. Both scores are 0.8. Refund and pickup meet at a right angle and score zero. Pickup compared with itself scores one.
+
+</details>
+
+## Make a bad input visible
+
+A zero vector makes the denominator zero. This lab rejects it so you can distinguish a broken row from a valid orthogonal neighbor. Feed [1, 0] to the three-dimensional index next. Python’s zip would silently drop the extra coordinate without a length check. Record a separate failure reason for each input.
+
+In an interview, explain the difference between a cosine of 0.8 and an 80% probability that the passage answers the question. To estimate the latter you would need labeled observations of answerability.

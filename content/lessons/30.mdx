@@ -1,0 +1,25 @@
+## Ship the evidence with the demo
+
+A teammate has Python and an empty folder. They want to see that Stop works even when the provider never sends another byte. Choose what your release should promise. For this demo the promise covers the terminal client, message history and cleanup under a scripted stream. A claim about live response time would require a timed model run.
+
+## Rebuild from an empty folder
+
+1. Create an empty folder. Copy the Day 29 starter into it as `chatbot.py` and today’s checker as `verify_demo.py`. These files use the standard library.
+2. From that folder run `python3 --version` and record the result (3.11 or newer). Run `python3 chatbot.py` once so you can see each draft.
+3. Capture a plain UTF-8 transcript. On a POSIX shell run `python3 -X utf8 chatbot.py > demo.txt`. Then run `python3 verify_demo.py demo.txt`. With no filename the checker uses its own saved transcript.
+4. Record a 30-second terminal demo. Show the partial “Café”, the completed third turn, the cancelled fourth and the empty session. Include the Python version, the two filenames, the commands and the word “replay” in your setup notes.
+
+Compare your capture with the [transcript from the clean-folder release run](/examples/chatbot-release.txt).
+
+Before running the checker, predict what happens if you edit only “cancelled 3” to “cancelled 4”. Then restore that line and delete only “draft Café”.
+
+<details>
+<summary>Trace the two release failures</summary>
+
+The first edit changes a session outcome. The checker stops at the count comparison. The second edit preserves all the counts but removes the first visible fragment of the location. It fails the display comparison. A transcript from the bundled fixture can pass both comparisons even if your chatbot file is missing, which is why the clean-folder command passes the captured path explicitly.
+
+</details>
+
+## Sign off on Project 2
+
+Open Projects and inspect each of the three streaming chatbot checklist items. Show the session-local history, a partial update and both interruption paths. Use the recorded demo for the three-turn acceptance test. If your terminal capture differs, compare the first differing line before changing the expected transcript. A new release that intentionally changes wording needs a reviewed fixture.
