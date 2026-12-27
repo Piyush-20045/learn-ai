@@ -101,17 +101,24 @@ const references: [number, string, string][] = [
   [38, "llama.cpp · Quantization", "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md"],
   [39, "Ollama · Usage metrics", "https://docs.ollama.com/api/usage"],
   [40, "PostgreSQL · Constraints", "https://www.postgresql.org/docs/current/ddl-constraints.html"],
-  [46, "pgvector \u00b7 PostgreSQL", "https://github.com/pgvector/pgvector"],
+  [44, "pgvector · Indexes and filtering", "https://github.com/pgvector/pgvector"],
+  [45, "Microsoft · Reciprocal rank fusion", "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"],
+  [48, "LangChain · Text splitters", "https://docs.langchain.com/oss/python/integrations/splitters/index"],
+  [52, "LangChain · Retrieval", "https://docs.langchain.com/oss/python/langchain/retrieval"],
   [
     60,
     "Microsoft \u00b7 Retrieval augmented generation",
     "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
   ],
+  [61, "LangChain · Overview", "https://docs.langchain.com/oss/python/langchain/overview"],
+  [65, "LangChain · Tools", "https://docs.langchain.com/oss/python/langchain/tools"],
   [
     66,
     "Ollama \u00b7 Tool calling",
     "https://docs.ollama.com/capabilities/tool-calling",
   ],
+  [68, "Anthropic · Workflows and agents", "https://www.anthropic.com/research/building-effective-agents"],
+  [70, "LangChain · Overview", "https://docs.langchain.com/oss/python/langchain/overview"],
   [
     74,
     "Anthropic \u00b7 Building effective agents",
@@ -122,6 +129,9 @@ const references: [number, string, string][] = [
     "MCP \u00b7 Architecture",
     "https://modelcontextprotocol.io/docs/learn/architecture",
   ],
+  [80, "LangChain · Agents", "https://docs.langchain.com/oss/python/langchain/agents"],
+  [81, "LangGraph · Overview", "https://docs.langchain.com/oss/python/langgraph/overview"],
+  [83, "LangGraph · Interrupts", "https://docs.langchain.com/oss/python/langgraph/interrupts"],
   [
     90,
     "LangGraph \u00b7 Orchestration",
@@ -134,11 +144,10 @@ const references: [number, string, string][] = [
   ],
   [99, "OWASP \u00b7 LLM risks", "https://genai.owasp.org/llm-top-10/"],
   [102, "FastAPI \u00b7 Tutorial", "https://fastapi.tiangolo.com/tutorial/"],
-  [
-    109,
-    "OpenAI \u00b7 Latency optimization",
-    "https://developers.openai.com/api/docs/guides/latency-optimization",
-  ],
+  [106, "OpenAI · Latency optimization", "https://developers.openai.com/api/docs/guides/latency-optimization"],
+  [107, "OpenTelemetry · Traces", "https://opentelemetry.io/docs/concepts/signals/traces/"],
+  [108, "GitHub Actions", "https://docs.github.com/en/actions"],
+  [109, "Docker · Getting started", "https://docs.docker.com/get-started/"],
   [
     120,
     "Full Stack Deep Learning \u00b7 LLM Bootcamp",
@@ -206,7 +215,7 @@ Answer evaluation|Grade correctness separately from grounding|Find a well-cited 
 Document updates|Replace a policy and invalidate stale chunks|Retrieve only the new effective version
 Project 4 · RAG document assistant|Connect upload, indexing, search and citations|Demonstrate an answer, an abstention and a source update
 Retrieval design review|Benchmark two chunk strategies with the same queries|Defend a choice using recall, latency and evidence quality
-Tool calling contracts|Describe a read-only order lookup with typed arguments|Distinguish a proposed call from execution
+LangChain tool contracts|Define a read-only order lookup with typed arguments using a LangChain tool|Distinguish a proposed call from execution
 Argument validation|Reject malformed order IDs before dispatch|Test unknown tools and extra fields
 Week 9 lab · Tool execution|Dispatch approved names through a fixed registry|Return a typed result for missing orders
 Tool result messages|Feed lookup results back into chat|Trace a final answer to the returned order
@@ -215,7 +224,7 @@ Parallel tool calls|Run independent read-only lookups concurrently|Preserve resu
 Tool failures|Replay invalid arguments, timeouts and missing data|Prevent invented successful results
 Workflow or agent|Draw a fixed refund flow and a model-directed alternative|Identify where flexibility justifies extra calls
 Routing and branching|Route by intent with an explicit unknown branch|Send ambiguous requests to clarification
-Week 10 lab · Prompt chains|Split extraction, policy lookup and drafting|Stop before drafting when evidence is missing
+Week 10 lab · LangChain prompt chains|Chain extraction, policy lookup and drafting with LangChain|Stop before drafting when evidence is missing
 State machines|Represent pending, approved, rejected and complete states|Reject a transition from rejected to complete
 Short-term memory|Persist only the current task state across turns|Resume after a pause without repeating work
 Long-term memory|Store user-approved preferences with expiry|Remove a preference and verify future retrieval
@@ -225,10 +234,10 @@ MCP resources and tools|Compare reading a policy with invoking a lookup|Choose t
 Week 11 lab · Local MCP server|Expose one read-only fixture through an SDK|List and call the tool with a test client
 MCP client integration|Map discovered schemas into your tool registry|Require approval before trusting new tools
 Protocol errors|Simulate an unavailable server and a changed schema|Return a recoverable error without leaking raw internals
-Agent orchestration|Bound a plan, act and observe loop|Terminate on success, budget or repeated action
-Framework comparison|Port the fixed workflow to a small LangGraph graph|Compare state visibility with the original implementation
-Resume safely|Interrupt a graph during policy lookup|Restore state and avoid replaying completed steps
-Human approval|Show a proposed action and exact arguments for review|Require fresh approval if arguments change
+LangChain agents|Build a LangChain agent with a lookup tool and a step budget|Terminate on success, budget or repeated action
+LangGraph workflows|Port the fixed workflow to a small LangGraph graph|Compare state visibility with the original implementation
+LangGraph checkpoints and resume|Persist a LangGraph thread and interrupt it during policy lookup|Restore state and avoid replaying completed steps
+Human approval in LangGraph|Show a proposed action and exact arguments for review|Require fresh approval if arguments change
 Week 12 lab · Idempotent actions|Store a request key and outcome for a simulated write|Replay the request without duplicating the action
 Retry budgets|Apply capped backoff to transient tool failures|Stop at the deadline and record attempt counts
 Compensation and recovery|Model a partial failure in a two-step reservation|Release the reservation or escalate visibly
@@ -345,7 +354,7 @@ export const lessons = rows.map((row, i) => {
         : day >= 15
           ? 75
           : 60,
-    status: day <= 42 ? "Published" : "Planned",
+    status: day <= 42 ? "Guided" : "Self-study",
   };
 });
 export type Lesson = (typeof lessons)[number];

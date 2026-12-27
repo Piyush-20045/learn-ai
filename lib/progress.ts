@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ratings } from "./schedule";
 import { projects } from "../data/projects";
 const day = z.int().min(1).max(120);
+const dayKey = z.string().regex(/^(?:[1-9]|[1-9]\d|1[01]\d|120)$/);
 const stamp = z.iso.datetime();
 const unique = (a: unknown[]) => a.length === new Set(a).size;
 const legacySchema = z
@@ -11,7 +12,7 @@ const legacySchema = z
     last: day.max(7).optional(),
     saved: z.array(day).refine(unique),
     notes: z.record(
-      z.string().regex(/^(?:[1-9]|[1-9]\d|1[01]\d|120)$/),
+      dayKey,
       z.strictObject({ text: z.string(), at: stamp }),
     ),
     reviews: z.record(
@@ -50,17 +51,17 @@ const legacySchema = z
       Object.keys(p.reviews).length === Object.keys(p.completed).length * 2 &&
       Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
   );
-const published = z.string().regex(/^(?:[1-9]|[1-3][0-9]|4[0-2])$/);
+
 const current = z
   .strictObject({
     ...legacySchema.shape,
     version: z.literal(2),
     skipPython: z.boolean(),
     originalFirstDay: z.boolean(),
-    completed: z.record(published, stamp),
-    last: day.max(42).optional(),
+    completed: z.record(dayKey, stamp),
+    last: day.optional(),
     reviews: z.record(
-      z.string().regex(/^(?:[1-9]|[1-3][0-9]|4[0-2])-[01]$/),
+      z.string().regex(/^(?:[1-9]|[1-9][0-9]|1[01][0-9]|120)-[01]$/),
       legacySchema.shape.reviews.valueType,
     ),
   })

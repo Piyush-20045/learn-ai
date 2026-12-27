@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { lessons } from "../data/course.ts";
+import { practice } from "../data/practice.ts";
 import { labs } from "../data/labs.ts";
 import { nextReview, dateKey } from "../lib/schedule.ts";
 
@@ -13,7 +14,11 @@ test("120 ordered days with unique routes and a weekly lab", () => {
     assert.equal(Boolean(l.review), l.day % 7 === 0);
     assert.equal(new URL(l.url).protocol, "https:");
     assert.equal(l.title.startsWith("Week "), l.day % 7 === 0);
-    assert.equal(l.status === "Published", !!labs[l.day - 1]);
+    const lab = labs[l.day - 1];
+    assert.equal(l.status, lab ? "Guided" : "Self-study");
+    const cards = lab?.questions ?? practice[l.day];
+    assert.equal(cards.length, 2);
+    assert.ok(cards.every(([question, answer]) => question && answer));
   }
 });
 test("two months of intervals use local days", () => {

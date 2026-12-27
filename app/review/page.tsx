@@ -3,7 +3,7 @@ import Link from "next/link";
 import { weak, useToday } from "@/components/learning/revision";
 import { originalFirstDay } from "@/data/interviews";
 import { useState } from "react";
-import { labs } from "@/data/labs";
+import { questionsFor } from "@/data/questions";
 import { lessons, href } from "@/data/course";
 import { update, useProgress } from "@/components/learning/store";
 import { ratings, dateKey, nextReview } from "@/lib/schedule";
@@ -17,7 +17,7 @@ export default function Review() {
   const due = queue.filter(([, r]) => r.due <= day);
   const item = due.find(([, r]) => weak(r)) ?? due[0];
   const question = (n: number, i: number) =>
-    (p.originalFirstDay && n === 1 ? originalFirstDay : labs[n - 1].questions)[
+    (p.originalFirstDay && n === 1 ? originalFirstDay : questionsFor(n))[
       i
     ];
   const needs = queue.filter(([, r]) => weak(r));

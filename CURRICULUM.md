@@ -86,7 +86,7 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 
 | Day | Topic | Exercise | Objective and evidence | Minutes |
 |---|---|---|---|---|
-| 61 | Tool calling contracts | Describe a read-only order lookup with typed arguments | Distinguish a proposed call from execution | 75 |
+| 61 | LangChain tool contracts | Define a read-only order lookup with typed arguments using a LangChain tool | Distinguish a proposed call from execution | 75 |
 | 62 | Argument validation | Reject malformed order IDs before dispatch | Test unknown tools and extra fields | 75 |
 | 63 | Tool execution | Dispatch approved names through a fixed registry | Return a typed result for missing orders | 90 |
 | 64 | Tool result messages | Feed lookup results back into chat | Trace a final answer to the returned order | 75 |
@@ -95,7 +95,7 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 | 67 | Tool failures | Replay invalid arguments, timeouts and missing data | Prevent invented successful results | 75 |
 | 68 | Workflow or agent | Draw a fixed refund flow and a model-directed alternative | Identify where flexibility justifies extra calls | 75 |
 | 69 | Routing and branching | Route by intent with an explicit unknown branch | Send ambiguous requests to clarification | 75 |
-| 70 | Prompt chains | Split extraction, policy lookup and drafting | Stop before drafting when evidence is missing | 90 |
+| 70 | LangChain prompt chains | Chain extraction, policy lookup and drafting with LangChain | Stop before drafting when evidence is missing | 90 |
 | 71 | State machines | Represent pending, approved, rejected and complete states | Reject a transition from rejected to complete | 75 |
 | 72 | Short-term memory | Persist only the current task state across turns | Resume after a pause without repeating work | 75 |
 | 73 | Long-term memory | Store user-approved preferences with expiry | Remove a preference and verify future retrieval | 75 |
@@ -105,10 +105,10 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 | 77 | Local MCP server | Expose one read-only fixture through an SDK | List and call the tool with a test client | 90 |
 | 78 | MCP client integration | Map discovered schemas into your tool registry | Require approval before trusting new tools | 75 |
 | 79 | Protocol errors | Simulate an unavailable server and a changed schema | Return a recoverable error without leaking raw internals | 75 |
-| 80 | Agent orchestration | Bound a plan, act and observe loop | Terminate on success, budget or repeated action | 75 |
-| 81 | Framework comparison | Port the fixed workflow to a small LangGraph graph | Compare state visibility with the original implementation | 75 |
-| 82 | Resume safely | Interrupt a graph during policy lookup | Restore state and avoid replaying completed steps | 75 |
-| 83 | Human approval | Show a proposed action and exact arguments for review | Require fresh approval if arguments change | 75 |
+| 80 | LangChain agents | Build a LangChain agent with a lookup tool and a step budget | Terminate on success, budget or repeated action | 75 |
+| 81 | LangGraph workflows | Port the fixed workflow to a small LangGraph graph | Compare state visibility with the original implementation | 75 |
+| 82 | LangGraph checkpoints and resume | Persist a LangGraph thread and interrupt it during policy lookup | Restore state and avoid replaying completed steps | 75 |
+| 83 | Human approval in LangGraph | Show a proposed action and exact arguments for review | Require fresh approval if arguments change | 75 |
 | 84 | Idempotent actions | Store a request key and outcome for a simulated write | Replay the request without duplicating the action | 90 |
 | 85 | Retry budgets | Apply capped backoff to transient tool failures | Stop at the deadline and record attempt counts | 75 |
 | 86 | Compensation and recovery | Model a partial failure in a two-step reservation | Release the reservation or escalate visibly | 75 |

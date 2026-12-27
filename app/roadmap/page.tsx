@@ -49,16 +49,14 @@ function Course() {
         (filter === "Completed" && p.completed[l.day]) ||
         (filter === "Bookmarked" && p.saved.includes(l.day)) ||
         (filter === "To study" &&
-          l.status === "Published" &&
           !p.completed[l.day])),
   );
   return (
     <div className="stack">
       <h1>Roadmap</h1>
       <p className="sub">
-        Follow the days in order at your own pace. Days 1–42 include full
-        lessons. Days 43–120 include study tasks and references while the
-        detailed lessons are in progress.
+        Pick a topic, build something small and practice explaining it.
+        Every day includes a checkpoint. Guided days also include a Python lab.
       </p>
       <div className="row">
         <input
@@ -76,10 +74,10 @@ function Course() {
         >
           {[
             "All statuses",
-            "Published",
+            "Guided",
             "To study",
             "Completed",
-            "Planned",
+            "Self-study",
             "Bookmarked",
             "With notes",
             "Projects",
@@ -144,7 +142,7 @@ function Course() {
                           <p className="sub">{l.task}</p>
                           <span
                             className={
-                              l.status === "Planned" ? "sub" : "pill mt-2"
+                              l.status === "Self-study" ? "sub" : "pill mt-2"
                             }
                           >
                             {p.completed[l.day] ? "✓ Completed" : l.status}

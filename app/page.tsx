@@ -19,7 +19,7 @@ export default function Dashboard() {
   const { p } = useProgress(),
     day = useToday();
   const available = lessons.filter(
-    (l) => l.status === "Published" && (!p.skipPython || l.day > 7),
+    (l) => !p.skipPython || l.day > 7,
   );
   const pending = available.filter((l) => !p.completed[l.day]);
   const next = pending.find((l) => l.day === p.last) ?? pending[0];
@@ -81,14 +81,8 @@ export default function Dashboard() {
             </div>
           ) : (
             <div>
-              <h2>Ready to explore vector indexes</h2>
-              <p className="sub">
-                You’ve finished the published lessons on your path. Day 43
-                onward has self-study tasks on the roadmap.
-              </p>
-              <Link className="link" href={href(43)}>
-                Explore Day 43 →
-              </Link>
+              <h2>You’ve finished your study path</h2>
+              <Link className="link" href="/review">Practice your recall →</Link>
             </div>
           )}
           {Object.keys(p.completed).filter((n) => +n <= 7).length < 7 && (

@@ -15,13 +15,13 @@ The original starters ran, but running them alone left several questions unanswe
 | 11–12 | A final score hid the arithmetic and the difference between attention and token selection | Reconstruct one weighted sum and explain a confident wrong answer |
 | 13–14 | Response parsing, model accuracy and replay were easy to confuse | Separate transport, shape and label errors, then grade three fixed responses |
 
-## Next batch
+## Current direction
 
-**Days 43–49** — compare retrieval indexes, filter by workspace and trace ingestion failures.
+All 120 days are available. Keep the syllabus compact. The guided labs on Days 1–42 are optional. Each day has a task, evidence to produce, a reference, two recall cards and a timed speaking round. Completion schedules revision independently of the self-assessment.
 
-- Day 43 grows the three-row fixture into a reproducible larger corpus. Keep an exact baseline, measure HNSW overlap at ten, inspect the query plan and report search time separately from build time.
-- Days 44–45 add a similar private passage in another workspace and an exact product ID. Verify workspace filtering before results leave search, then compare keyword, vector and reciprocal-rank fusion on frozen labels.
-- Days 46–49 ingest a synthetic handbook with a heading, page number, exception and overlapping chunks. Version the source, repeat an import without duplicates and diagnose five misses by stage in the weekly interview.
+## Next review
+
+Try the self-study path on Days 43–49. Capture a search result, a failed test and a two-minute explanation. Use actual points of confusion to decide where a worked example would help. Pause automatic weekly lesson writing.
 
 ## Later weeks
 
@@ -32,17 +32,9 @@ The original starters ran, but running them alone left several questions unanswe
 | 61–90 | Tool contracts, state, MCP, orchestration, approval and retries | Replay a denied action and prove no duplicate write |
 | 91–120 | Graders, FastAPI, privacy, performance, deployment and capstone | Present a measured tradeoff, failure recovery and a reproducible demo |
 
-## How to work in weekly batches
+## Editing the syllabus
 
-1. Complete seven consecutive lessons per request, or the remaining days if fewer than seven are left. Read only their rows in the curriculum, the corresponding MDX, lab and interview entries, and the previous handoff. Reuse the same fixtures where they help.
-2. Write a decision the learner must make, a prediction before running code and a worked trace behind a disclosure. Give a new input that exposes a limitation. Include one debugging clue and a measurable success condition.
-3. Keep the exercise runnable with Python and offline examples. Separate live observations from replay. Check new technical claims against primary sources and open new links. Keep the two existing recall slots stable so older study histories stay meaningful.
-4. Run the affected snippets, compare expected output and try a failing case. At the weekly checkpoint run the course tests, lint, type checks and the production build. Check the rendered lesson and keyboard access.
-5. Before publishing new days, update the lesson imports, publication boundary, storage validation, dashboard and roadmap copy, tests and README together. Check a prior backup. Record the next day range, shared inputs and unresolved questions here.
-
-### Reusable request
-
-> Continue the next seven-day batch from docs/content-plan.md. Follow its handoff and checks, update the plan, and commit the verified changes locally.
+Keep day numbers and both recall slots stable. Update the curriculum and app together. Check primary links and practical examples. Verify progress restoration, keyboard access and revision alongside the course tests, type check, lint and build.
 
 ### Handoff
 

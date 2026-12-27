@@ -3,15 +3,15 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { ChevronDown, Copy, Maximize2 } from "lucide-react";
 import { type Lesson, href, months } from "@/data/course";
-import { interviews } from "@/data/interviews";
+import { Checkpoint } from "./checkpoint";
+import { questionsFor } from "@/data/questions";
 import { labs } from "@/data/labs";
 import { dateKey } from "@/lib/schedule";
 import { update, useProgress } from "./store";
 import { Save, Note } from "./shared";
 
-function useSession(day: number, published: boolean) {
+function useSession(day: number) {
   useEffect(() => {
-    if (!published) return;
     update((d) => {
       if (!d.completed[day]) d.last = day;
     });
@@ -50,7 +50,7 @@ function useSession(day: number, published: boolean) {
       window.removeEventListener("pagehide", flush);
       events.forEach((e) => window.removeEventListener(e, active));
     };
-  }, [day, published]);
+  }, [day]);
 }
 
 export function Reader({
@@ -67,12 +67,12 @@ export function Reader({
   const [codeOpen, setCodeOpen] = useState(lineCount <= 12);
   const [focus, toggle] = useState(false),
     [copy, status] = useState("Copy");
-  useSession(day, !!lab);
+  useSession(day);
   function complete() {
     update((d) => {
       if (d.completed[day]) return;
       d.completed[day] = new Date().toISOString();
-      lab.questions.forEach((_, i) => {
+      questionsFor(day).forEach((_, i) => {
         d.reviews[day + "-" + i] = {
           due: dateKey(new Date(), 1),
           step: 0,
@@ -112,12 +112,6 @@ export function Reader({
       </div>
       <section className="panel stack">
         <h2>{lab ? "Learning objectives" : "Self-study plan"}</h2>
-        {!lab && (
-          <p className="sub">
-            The detailed lesson is planned. Use the reference below to attempt
-            this task independently.
-          </p>
-        )}
         <p>
           <strong>Task · </strong>
           {l.task}
@@ -145,7 +139,9 @@ export function Reader({
         </a>
       </section>
       {lab && (
-        <>
+        <details className="panel">
+          <summary className="link">Open guided lesson and Python lab</summary>
+          <div className="stack mt-4">
           <p className="sub">
             10 min to read · 15 min to trace the example · {l.minutes - 40} min to build and
             verify · 15 min for recall and interview practice
@@ -204,38 +200,15 @@ export function Reader({
               <code>py router.py</code>) after each change. {lab.verify}
             </p>
           </section>
-          <h2>Active recall</h2>
-          <p className="sub">Explain each answer out loud before opening it.</p>
-          {lab.questions.map(([q, a]) => (
-            <details className="panel" key={q}>
-              <summary className="font-medium">{q}</summary>
-              <p className="mt-3">{a}</p>
-            </details>
-          ))}
-          <h2>Interview practice</h2>
-          <details className="panel">
-            <summary>{interviews[day - 1][0]}</summary>
-            <p className="mt-3">{interviews[day - 1][1]}</p>
-          </details>
-          <section className="panel stack">
-            <h2>Teach it back</h2>
-            <p>
-              Close your notes. Explain the mechanism, give a use case and
-              describe one limitation aloud.
-            </p>
-            <details>
-              <summary>Compare with the takeaway</summary>
-              <p>{interviews[day - 1][2]}</p>
-            </details>
-          </section>
-        </>
+          </div>
+        </details>
       )}
+      <Checkpoint lesson={l} />
       <section className="panel stack">
         <h2>Personal notes</h2>
         <Note day={day} />
       </section>
-      {lab &&
-        (p.completed[day] ? (
+      {p.completed[day] ? (
           <p role="status" className="pill">
             Completed · {new Date(p.completed[day]).toLocaleDateString()} ·
             Reviews scheduled
@@ -244,7 +217,7 @@ export function Reader({
           <button className="btn" onClick={complete}>
             Complete lesson
           </button>
-        ))}
+        )}
       <div className="row">
         {day > 1 && !(day === 8 && p.skipPython) && (
           <Link className="secondary" href={href(day - 1)}>
