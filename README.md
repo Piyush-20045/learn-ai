@@ -18,6 +18,8 @@ Use Node.js 24, pnpm 10 and Python 3.11+ for the lesson exercises and tests.
 3. Days 61–90 cover tools, state, MCP and an approval workflow.
 4. Days 91–120 cover evaluation, privacy, operations, a capstone and interview preparation.
 
+The dashboard rotates through 40 sourced AI facts by local date. Use the Mini challenges filter in Roadmap to find all 20 optional exercises.
+
 All 120 days support completion, notes, timed speaking practice and two scheduled recall cards. Days 1–42 include optional guided labs. Days 43–120 use compact build tasks and linked references. Checkpoints are self-assessed. Round scores reset on leaving the page. Use synthetic data.
 
 The optional start date annotates the roadmap. No lesson is date locked. Weekly labs include teach-back questions. Complete a lesson to schedule both recall cards for the next local calendar day. Good follows days 1, 3, 7, 14, 30 and 60 then every 30 days. Easy advances two stages. Hard steps back one and Again resets. Both repeat tomorrow. Mastery begins at stage four.

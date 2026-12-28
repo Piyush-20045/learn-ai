@@ -13,6 +13,7 @@ import { lessons, months, href } from "@/data/course";
 import { projects } from "@/data/projects";
 import { dateKey } from "@/lib/schedule";
 import { useProgress, update } from "@/components/learning/store";
+import { FactCard } from "@/components/learning/fact-card";
 import { Meter } from "@/components/learning/shared";
 import { useToday, weak } from "@/components/learning/revision";
 export default function Dashboard() {
@@ -114,6 +115,7 @@ export default function Dashboard() {
           </span>
         </Link>
       )}
+      <FactCard today={day} />
       <section className="panel stack">
         <div className="row">
           <h2 className="flex items-center gap-2">

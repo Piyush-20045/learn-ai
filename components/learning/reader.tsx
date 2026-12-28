@@ -5,6 +5,7 @@ import { ChevronDown, Copy, Maximize2 } from "lucide-react";
 import { type Lesson, href, months } from "@/data/course";
 import { Checkpoint } from "./checkpoint";
 import { questionsFor } from "@/data/questions";
+import { discoveries } from "@/data/discoveries";
 import { labs } from "@/data/labs";
 import { dateKey } from "@/lib/schedule";
 import { update, useProgress } from "./store";
@@ -63,6 +64,7 @@ export function Reader({
   const { day } = l,
     lab = labs[day - 1];
   const { p } = useProgress();
+  const challenge = discoveries.find(item => item.day === day);
   const lineCount = lab?.code.split("\n").length ?? 0;
   const [codeOpen, setCodeOpen] = useState(lineCount <= 12);
   const [focus, toggle] = useState(false),
@@ -202,6 +204,22 @@ export function Reader({
           </section>
           </div>
         </details>
+      )}
+      {challenge && (
+        <section id="challenge" className="panel stack scroll-mt-24 border-primary/20">
+          <div>
+            <p className="label">Optional challenge · 2 min</p>
+            <h2>{challenge.topic}</h2>
+          </div>
+          <p>{challenge.task}</p>
+          <details>
+            <summary className="font-medium">Compare your answer</summary>
+            <p className="mt-3">{challenge.check}</p>
+          </details>
+          <a className="link" href={`https://arxiv.org/abs/${challenge.paper}`} target="_blank" rel="noreferrer">
+            Read the research ↗
+          </a>
+        </section>
       )}
       <Checkpoint lesson={l} />
       <section className="panel stack">

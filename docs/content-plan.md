@@ -1,6 +1,6 @@
 # AI/120 teaching plan
 
-Start here when working on the next batch. [The curriculum](../CURRICULUM.md) holds the day-by-day scope. This file tracks teaching gaps, decisions and the next handoff.
+Start here when reviewing the syllabus. [The curriculum](../CURRICULUM.md) holds the day-by-day scope. This file tracks teaching gaps, decisions and the next handoff.
 
 ## Audit of the first two weeks
 
@@ -18,6 +18,10 @@ The original starters ran, but running them alone left several questions unanswe
 ## Current direction
 
 All 120 days are available. Keep the syllabus compact. The guided labs on Days 1–42 are optional. Each day has a task, evidence to produce, a reference, two recall cards and a timed speaking round. Completion schedules revision independently of the self-assessment.
+
+## AI facts and mini challenges
+
+The dashboard cycles through 40 facts from 20 papers. Each entry in data/discoveries.ts connects one paper to a day, a two-minute exercise and a self-check. Keep the findings scoped to the reported experiments. Verify the source and check the example arithmetic before adding a pair.
 
 ## Next review
 

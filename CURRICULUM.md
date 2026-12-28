@@ -63,13 +63,13 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 | 40 | SQL for vector storage | Create document and passage tables with foreign keys | Join a hit to its source and enforce unique passage IDs | 75 |
 | 41 | PostgreSQL and pgvector | Create a document table with typed vector dimensions | Insert a sample and reject a mismatched dimension | 75 |
 | 42 | Nearest neighbors | Reproduce Python rankings with SQL cosine distance | Explain why smaller distance sorts first | 90 |
-| 43 | Vector indexes | Compare exact search with HNSW on a larger sample | Measure overlap with exact top ten and query time | 75 |
-| 44 | Metadata and access filters | Restrict search to the current workspace | Prove a similar private document stays excluded | 75 |
+| 43 | Vector indexes | Compare exact search with HNSW on 10,000 seeded vectors using the same 20 queries | Check the query plan and report mean top-ten overlap, build time and search latency | 75 |
+| 44 | Metadata and access filters | Create two workspaces with similar documents and scope search to the signed-in user | Repeat the query as both users and verify that cached results respect permissions | 75 |
 | 45 | Hybrid retrieval | Fuse keyword and vector ranks by reciprocal rank | Recover both a product ID and a paraphrase | 75 |
 | 46 | Document ingestion | Extract headings and page numbers from a handbook | Trace a paragraph back to its source | 75 |
 | 47 | Chunk boundaries | Compare fixed windows with section-based splits | Keep a policy exception with its rule | 75 |
 | 48 | Overlap and deduplication | Index chunks with stable source and version IDs | Reingest without duplicate hits | 75 |
-| 49 | Retrieval failures | Inspect five misses and label the failure stage | Separate extraction errors from ranking errors | 90 |
+| 49 | Retrieval failures | Trace five misses through extraction, splitting, indexing, retrieval and reranking | Identify the first failing stage for each miss and replay one fix | 90 |
 | 50 | RAG architecture | Connect retrieval to a grounded answer prompt | Inspect the exact evidence sent to generation | 75 |
 | 51 | Query rewriting | Expand a follow-up using conversation context | Preserve product names and dates | 75 |
 | 52 | Reranking | Rescore a shortlist for question relevance | Compare top results before and after rescoring | 75 |
@@ -133,8 +133,8 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 | 100 | FastAPI request and response models | Wrap the document assistant in a typed POST endpoint | Reject malformed input and filter internal fields from output | 90 |
 | 101 | FastAPI concurrency and resource limits | Bound concurrent model calls and set request deadlines | Measure queue time and demonstrate overload handling | 90 |
 | 102 | API integration tests and threat modeling | Override model dependencies in TestClient and test trust boundaries | Verify denied access, timeout and success responses | 90 |
-| 103 | Cost accounting | Estimate token and tool cost per successful task | Include retries and failed attempts | 90 |
-| 104 | Latency profiling | Instrument retrieval, generation and rendering | Identify the slowest stage at p95 | 90 |
+| 103 | Cost accounting | Calculate cost per successful task for two models using token and tool charges | Include retries and failed attempts | 90 |
+| 104 | Latency profiling | Instrument retrieval, generation and rendering | Find a slow end-to-end trace near p95 and identify its largest delay | 90 |
 | 105 | Caching and invalidation | Key cached results by permissions, model and source version | Prevent stale or cross-user hits | 90 |
 | 106 | Model routing | Route simple cases to a smaller model | Measure savings at a fixed quality threshold | 90 |
 | 107 | Observability | Connect request IDs to structured spans and metrics | Trace a slow request without storing raw prompts | 90 |
@@ -147,7 +147,7 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 | 114 | Capstone inference | Integrate a model adapter and validated response format | Recover from an unavailable model | 90 |
 | 115 | Capstone interaction | Design progress, evidence and correction controls | Observe a peer completing one task | 90 |
 | 116 | Capstone reliability | Add timeouts, fallback and approval where needed | Recover from a simulated dependency outage | 90 |
-| 117 | Capstone evaluation | Run held-out cases and categorize misses | Fix the largest failure group and rerun the suite | 90 |
+| 117 | Capstone evaluation | Group development misses by cause and fix the most costly failure | Run regression tests and report results on fresh held-out cases | 90 |
 | 118 | Capstone release | Deploy to a private staging environment or local container | Verify health, rollback and data boundaries | 90 |
 | 119 | Documentation and portfolio | Publish setup instructions, architecture and measured trade-offs locally | Reproduce the demo from the README | 90 |
 | 120 | Final design interview and portfolio demo | Present measured capstone results and diagram a tenfold traffic increase | Defend a cost tradeoff and diagnose a production failure | 90 |
@@ -166,7 +166,7 @@ Time estimates include practice and revision. Every seventh day includes a ten-m
 10. Redraw the refund flow and identify two places to stop before calling a model.
 11. Where should user identity live when an MCP tool reads a previous conversation?
 12. Replay a retry after human approval. What state must survive a crash?
-13. Turn one failed agent trace into a held-out evaluation case.
+13. Turn a failed agent trace into a regression test. How would you reserve an independent test set?
 14. How could retrieval bypass a permission check in your earlier document assistant?
 15. Sketch a FastAPI request path. Which checks must run before serving a cached response?
 16. Show how a failed release would be detected, stopped and rolled back.

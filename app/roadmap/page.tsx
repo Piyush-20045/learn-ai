@@ -1,6 +1,7 @@
 "use client";
 import { dateKey } from "@/lib/schedule";
 import { Milestone } from "@/components/learning/milestone";
+import { discoveries } from "@/data/discoveries";
 import { projects } from "@/data/projects";
 import { useState, Suspense } from "react";
 import Link from "next/link";
@@ -8,6 +9,8 @@ import { lessons, months, href } from "@/data/course";
 import { useProgress } from "@/components/learning/store";
 import { Save } from "@/components/learning/shared";
 import { useSearchParams } from "next/navigation";
+const challenges = new Map(discoveries.map(item => [item.day, item.topic]));
+
 export default function Roadmap() {
   return (
     <Suspense fallback={<h1>Roadmap</h1>}>
@@ -31,6 +34,7 @@ function Course() {
       [
         "Day " + l.day,
         l.title,
+        challenges.get(l.day),
         l.task,
         l.check,
         l.category,
@@ -44,6 +48,7 @@ function Course() {
         .includes(search.trim().toLowerCase()) &&
       (filter === "All statuses" ||
         filter === l.status ||
+        (filter === "Mini challenges" && challenges.has(l.day)) ||
         (filter === "With notes" && p.notes[l.day]) ||
         (filter === "Projects" && projects.some((pr) => pr.day === l.day)) ||
         (filter === "Completed" && p.completed[l.day]) ||
@@ -78,6 +83,7 @@ function Course() {
             "To study",
             "Completed",
             "Self-study",
+            "Mini challenges",
             "Bookmarked",
             "With notes",
             "Projects",
@@ -140,6 +146,9 @@ function Course() {
                           </div>
                           <h3 className="my-1">{l.title}</h3>
                           <p className="sub">{l.task}</p>
+                          {challenges.has(l.day) && (
+                            <p className="mt-1 text-sm text-primary">Mini challenge · {challenges.get(l.day)}</p>
+                          )}
                           <span
                             className={
                               l.status === "Self-study" ? "sub" : "pill mt-2"

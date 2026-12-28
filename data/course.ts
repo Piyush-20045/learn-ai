@@ -197,13 +197,13 @@ Local inference benchmarks|Run cold and warm requests on the FAQ helper|Compare 
 SQL for vector storage|Create document and passage tables with foreign keys|Join a hit to its source and enforce unique passage IDs
 PostgreSQL and pgvector|Create a document table with typed vector dimensions|Insert a sample and reject a mismatched dimension
 Week 6 lab · Nearest neighbors|Reproduce Python rankings with SQL cosine distance|Explain why smaller distance sorts first
-Vector indexes|Compare exact search with HNSW on a larger sample|Measure overlap with exact top ten and query time
-Metadata and access filters|Restrict search to the current workspace|Prove a similar private document stays excluded
+Vector indexes|Compare exact search with HNSW on 10,000 seeded vectors using the same 20 queries|Check the query plan and report mean top-ten overlap, build time and search latency
+Metadata and access filters|Create two workspaces with similar documents and scope search to the signed-in user|Repeat the query as both users and verify that cached results respect permissions
 Hybrid retrieval|Fuse keyword and vector ranks by reciprocal rank|Recover both a product ID and a paraphrase
 Document ingestion|Extract headings and page numbers from a handbook|Trace a paragraph back to its source
 Chunk boundaries|Compare fixed windows with section-based splits|Keep a policy exception with its rule
 Overlap and deduplication|Index chunks with stable source and version IDs|Reingest without duplicate hits
-Week 7 lab · Retrieval failures|Inspect five misses and label the failure stage|Separate extraction errors from ranking errors
+Week 7 lab · Retrieval failures|Trace five misses through extraction, splitting, indexing, retrieval and reranking|Identify the first failing stage for each miss and replay one fix
 RAG architecture|Connect retrieval to a grounded answer prompt|Inspect the exact evidence sent to generation
 Query rewriting|Expand a follow-up using conversation context|Preserve product names and dates
 Reranking|Rescore a shortlist for question relevance|Compare top results before and after rescoring
@@ -257,8 +257,8 @@ Privacy and safe output|Redact identifiers from traces and render generated text
 FastAPI request and response models|Wrap the document assistant in a typed POST endpoint|Reject malformed input and filter internal fields from output
 FastAPI concurrency and resource limits|Bound concurrent model calls and set request deadlines|Measure queue time and demonstrate overload handling
 API integration tests and threat modeling|Override model dependencies in TestClient and test trust boundaries|Verify denied access, timeout and success responses
-Cost accounting|Estimate token and tool cost per successful task|Include retries and failed attempts
-Latency profiling|Instrument retrieval, generation and rendering|Identify the slowest stage at p95
+Cost accounting|Calculate cost per successful task for two models using token and tool charges|Include retries and failed attempts
+Latency profiling|Instrument retrieval, generation and rendering|Find a slow end-to-end trace near p95 and identify its largest delay
 Week 15 lab · Caching and invalidation|Key cached results by permissions, model and source version|Prevent stale or cross-user hits
 Model routing|Route simple cases to a smaller model|Measure savings at a fixed quality threshold
 Observability|Connect request IDs to structured spans and metrics|Trace a slow request without storing raw prompts
@@ -271,7 +271,7 @@ Capstone data layer|Ingest a small permitted corpus with ownership metadata|Veri
 Capstone inference|Integrate a model adapter and validated response format|Recover from an unavailable model
 Capstone interaction|Design progress, evidence and correction controls|Observe a peer completing one task
 Capstone reliability|Add timeouts, fallback and approval where needed|Recover from a simulated dependency outage
-Capstone evaluation|Run held-out cases and categorize misses|Fix the largest failure group and rerun the suite
+Capstone evaluation|Group development misses by cause and fix the most costly failure|Run regression tests and report results on fresh held-out cases
 Capstone release|Deploy to a private staging environment or local container|Verify health, rollback and data boundaries
 Week 17 lab · Documentation and portfolio|Publish setup instructions, architecture and measured trade-offs locally|Reproduce the demo from the README
 Final design interview and portfolio demo|Present measured capstone results and diagram a tenfold traffic increase|Defend a cost tradeoff and diagnose a production failure
@@ -311,7 +311,7 @@ export const weeklyPrompts = [
   "Redraw the refund flow and identify two places to stop before calling a model.",
   "Where should user identity live when an MCP tool reads a previous conversation?",
   "Replay a retry after human approval. What state must survive a crash?",
-  "Turn one failed agent trace into a held-out evaluation case.",
+  "Turn a failed agent trace into a regression test. How would you reserve an independent test set?",
   "How could retrieval bypass a permission check in your earlier document assistant?",
   "Sketch a FastAPI request path. Which checks must run before serving a cached response?",
   "Show how a failed release would be detected, stopped and rolled back.",
