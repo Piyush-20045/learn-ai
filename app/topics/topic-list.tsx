@@ -8,28 +8,11 @@ import { useProgress } from "@/components/learning/store";
 import { href, lessons, months } from "@/data/course";
 import { nextLesson, stepLabel } from "@/lib/study";
 import { discoveries } from "@/data/discoveries";
-
-// Each group starts at a stable day ID. Lesson titles and order come from the syllabus.
-const groups = [
-  { start: 1, name: "Python and data", extra: "Virtual environments, Git, NumPy arrays and pandas DataFrames" },
-  { start: 8, name: "How models learn", extra: "Probability, vectors, matrices, neural networks, loss and gradient descent" },
-  { start: 15, name: "Prompting and classification", extra: "Training, validation and test splits, class imbalance and data leakage" },
-  { start: 22, name: "Conversational apps", extra: "Async I/O, HTTP streams and session state" },
-  { start: 31, name: "Semantic search", extra: "Vector norms, dot products and similarity thresholds" },
-  { start: 37, name: "Local models", extra: "Hugging Face model cards, tokenizers and inference hardware" },
-  { start: 40, name: "Vector databases", extra: "SQL joins, indexes, HNSW and reciprocal rank fusion" },
-  { start: 46, name: "Document processing", extra: "PDF text extraction, OCR and source metadata" },
-  { start: 50, name: "Retrieval-augmented generation", extra: "Candidate recall, context precision and citation accuracy" },
-  { start: 61, name: "Tools and LangChain", extra: "Pydantic schemas, function calling and concurrent reads" },
-  { start: 68, name: "Workflows and memory", extra: "State transitions, thread identity and event logs" },
-  { start: 75, name: "Model Context Protocol", extra: "JSON-RPC, transports and capability negotiation" },
-  { start: 80, name: "Agents and LangGraph", extra: "Graph nodes, conditional edges and multi-agent handoffs" },
-  { start: 91, name: "Quality and safety", extra: "Sampling bias, evaluator agreement and authorization checks" },
-  { start: 100, name: "APIs and deployment", extra: "Queues, rate limits, distributed tracing, Docker and CI/CD" },
-  { start: 111, name: "Capstone and interviews", extra: "Architecture diagrams, tradeoffs and incident reviews" },
-];
+import { groups } from "@/data/topics";
+import { projects } from "@/data/projects";
 
 const challenges = new Map(discoveries.map(item => [item.day, item.topic]));
+const skills = groups.flatMap(group => group.skills);
 const sections = groups.map((group, index) => {
   const nextStart = groups[index + 1]?.start ?? Infinity;
   return {
@@ -54,7 +37,8 @@ function TopicSearch() {
       ...group,
       lessons: group.lessons.filter(l => {
         if (dayNumber) return l.day === Number(dayNumber);
-        return [group.name, group.extra, l.title, challenges.get(l.day)]
+        return [group.name, l.title, ...l.subtopics, challenges.get(l.day),
+          ...skills.filter(([day]) => day === l.day).map(([, , skill]) => skill)]
           .some(text => text?.toLowerCase().includes(query));
       }),
     }))
@@ -117,7 +101,20 @@ function TopicSearch() {
                 <div key={group.start} className="grid items-start gap-3 p-4 sm:p-5 lg:grid-cols-[30%_1fr] lg:gap-8">
                   <div>
                     <h3>{group.name}</h3>
-                    <p className="sub mt-1">Extra study · {group.extra}</p>
+                    <Link href={href(group.project)} className="link mt-1 block">
+                      Project · {projects.find(item => item.day === group.project)?.title} →
+                    </Link>
+                    <details className="mt-3">
+                      <summary className="sub">Skills to review · {group.skills.length}</summary>
+                      <ul className="mt-3 grid gap-3">
+                        {group.skills.map(([day, role, skill]) => (
+                          <li key={skill}>
+                            <span className="sub block">{role}</span>
+                            <Link className="link" href={href(day)}>Day {day} · {skill}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   </div>
                   <ol className="divide-y">
                     {group.lessons.map(l => (

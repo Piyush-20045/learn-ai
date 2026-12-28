@@ -19,7 +19,9 @@ The original starters ran, but running them alone left several questions unanswe
 
 All 120 days are available. Keep the syllabus compact. The guided labs on Days 1–42 are optional. Each day has a task, evidence to produce, a reference, two recall cards and a timed speaking round. Completion schedules revision independently of the self-assessment.
 
-The [Phase 1 session](learning-phases.md) uses the previous day's first question for recall, the current reference and walkthrough for Learn, and the task and optional lab for Build. Test uses the lab verification or the second self-study question. Explain uses the existing checkpoint. Build and Reflect share one note. Keep the two recall slots in their original order when refining material.
+The [guided session](learning-phases.md) uses the last listed applicable prerequisite for recall, the named reading and worked example for Learn, and the practical output and optional starter for Build. Test uses the lab verification or the second self-study question. Explain uses the existing checkpoint. Build and Reflect share one note. Keep the two recall slots in their original order when refining material.
+
+Phase 2 links each topic group to a project and marks prerequisites, worked examples and optional extensions. The [audit](phase-2-audit.md) lists the checks and limitations. Preserve the Day 42 exact baseline, the separate Day 43 benchmark and the Day 59 link back to the learner’s result. Keep downloaded starters independent of paid inference.
 
 ## AI facts and mini challenges
 
@@ -27,7 +29,7 @@ The dashboard cycles through 40 facts from 20 papers. Each entry in data/discove
 
 ## Next review
 
-Try the self-study path on Days 43–49. Capture a search result, a failed test and a two-minute explanation. Use actual points of confusion to decide where a worked example would help. Pause automatic weekly lesson writing.
+Verify the Day 109 container exercise on a Docker host. When requested, follow Phase 3 in the learning plan. Keep automatic weekly lesson writing paused.
 
 ## Later weeks
 

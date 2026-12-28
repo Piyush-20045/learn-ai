@@ -17,7 +17,9 @@ Start on **Dashboard**. Set your daily minutes in Settings and follow the sugges
 
 Each day follows **Prepare → Learn → Build → Test → Explain → Reflect**. Use **Next** to check off a step or select a step to revisit it. When a build spans sessions, save your code locally and write your next action in Build notes. Choose **Pause session** to return to the dashboard. Reflect opens the same note. Only **Complete lesson** schedules revision.
 
-Open **Topics** in the sidebar for the ordered list of lessons. Search by subject or day, or jump to a month. Extra study ideas are optional background reading. The [learning experience plan](docs/learning-phases.md) tracks the three phases.
+Open **Topics** in the sidebar for the ordered list of lessons. Search by subject or day, or jump to a month. Expand **Skills to review** to find prerequisites, worked examples and optional extensions. Each group links to a project. The [learning experience plan](docs/learning-phases.md) tracks the three phases.
+
+**Prepare** shows which earlier skills to revisit and what to save. **Learn** names the exact section to read. Try the sliders on Days 8, 10, 32, 43, 56 and 103. **Build** includes the expected output and its check. The extra Python starters were tested on Python 3.14 in separate virtual environments. Day 43 uses PostgreSQL with pgvector or a recorded benchmark. The [curriculum audit](docs/phase-2-audit.md) covers setup, hands-on checks and limitations.
 
 1. Days 1–30 cover Python, baselines, tokens, prompting and two model-backed applications.
 2. Days 31–60 cover local inference, embeddings, pgvector and grounded document answers.
@@ -33,7 +35,7 @@ The optional start date annotates the roadmap. No lesson is date locked. Weekly 
 ## Implementation
 
 - App Router pages use the shared layout in components/layout. The lesson route renders trusted MDX through a Server Component and passes it to an interactive reader.
-- data/course.ts contains the ordered syllabus and reference links. data/labs.ts contains runnable examples, exercises and questions. data/projects.ts defines the six milestones.
+- data/course.ts contains the ordered syllabus and daily guides. data/topics.ts maps skills to projects. data/fieldwork.ts connects worked examples and downloads to their lessons. data/labs.ts contains the core examples, exercises and questions. data/projects.ts defines the six milestones.
 - lib/progress.ts validates storage and backups. components/learning/store.ts reads the browser snapshot after hydration. Session time counts visible lesson time and pauses after five inactive minutes. Data stays in this browser profile. Export from Settings before switching devices. Notes may contain private text, so protect the exported JSON.
 - lib/study.ts selects the next lesson, divides the time estimate across steps and handles completion. tests/study.test.mjs covers session planning, revision scheduling and older backups.
 - Review uses the two stable questions per day from data/labs.ts or data/practice.ts. Preserve day IDs and question order when revising tasks.

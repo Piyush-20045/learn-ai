@@ -7,6 +7,7 @@ import { projects } from "@/data/projects";
 import { finishLesson, selectStep, steps, stepMinutes } from "@/lib/study";
 import { SessionSteps } from "./session-steps";
 import { Milestone } from "./milestone";
+import { BuildTools, Setup, WorkedExample } from "./fieldwork";
 import { Checkpoint } from "./checkpoint";
 import { questionsFor } from "@/data/questions";
 import { discoveries } from "@/data/discoveries";
@@ -78,6 +79,9 @@ export function Reader({
   const current = p.study[day]?.current ?? 0;
   const completed = p.completed[day];
   const previous = day === 8 && p.skipPython ? undefined : lessons[day - 2];
+  const prerequisites = l.prerequisites.map(id => lessons[Number(id) - 1])
+    .filter(item => !p.skipPython || day <= 7 || item.day > 7);
+  const recall = prerequisites.at(-1);
   const project = projects.find(item => item.day === day);
   const [concept, scenario] = questionsFor(day);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -98,7 +102,7 @@ export function Reader({
 
   const reference = (
     <a className="link" href={l.url} target="_blank" rel="noreferrer">
-      Reference · {l.source} ↗
+      Read · {l.source} · {l.section} ↗
     </a>
   );
   const walkthrough = lab && (
@@ -156,34 +160,43 @@ export function Reader({
           </div>
           {current === 0 && (
             <>
-              <p><strong>Today’s task · </strong>{l.task}.</p>
+              <div className="flex flex-wrap gap-2">
+                {l.subtopics.map(topic => <span key={topic} className="pill">{topic}</span>)}
+              </div>
+              <p><strong>Goal · </strong>{l.task}.</p>
+              <p><strong>What to save · </strong>{l.output}</p>
               <p><strong>Success check · </strong>{l.check}.</p>
-              {previous ? (
-                <div className="stack border-t pt-5">
-                  <Link className="link" href={href(previous.day)}>
-                    Review Day {previous.day} · {previous.title}
-                  </Link>
-                  <p>Quick recall · {questionsFor(previous.day)[0][0]}</p>
+              <Setup day={day} />
+              {recall ? (
+                <div className="grid gap-3 border-t pt-4">
+                  <h3 className="label">Prerequisites</h3>
+                  {prerequisites.map(item => (
+                    <Link key={item.day} className="link" href={href(item.day)}>
+                      {p.completed[item.day] && "✓ "}Day {item.day} · {item.title}
+                    </Link>
+                  ))}
+                  <p>Quick recall · {questionsFor(recall.day)[0][0]}</p>
                   <details>
                     <summary className="link">Check your recall</summary>
-                    <p className="mt-2">{questionsFor(previous.day)[0][1]}</p>
-                    {p.notes[previous.day] && (
-                      <p className="sub mt-3 whitespace-pre-wrap break-words">Your takeaway · {p.notes[previous.day].text}</p>
+                    <p className="mt-2">{questionsFor(recall.day)[0][1]}</p>
+                    {p.notes[recall.day] && (
+                      <p className="sub mt-3 whitespace-pre-wrap break-words">Your takeaway · {p.notes[recall.day].text}</p>
                     )}
                   </details>
                 </div>
-              ) : (
+              ) : day === 1 || day === 8 ? (
                 <p>{day === 1
                   ? <>Create a file called <code>router.py</code>. In its folder, run <code>python3 --version</code> (Windows <code>py --version</code>). Use Python 3.11 or newer for the labs.</>
                   : "Check your Python basics. Can you write a function that returns a label for a support ticket and test it with a blank message?"}</p>
-              )}
+              ) : <p className="sub">This step assumes the Python basics you skipped. <Link className="link" href={href(7)}>Review Day 7</Link></p>}
             </>
           )}
           {current === 1 && (
             <>
-              <p>Use the reference to answer this question in your own words.</p>
+              <p>Read the linked section, then use the lesson examples to answer from memory.</p>
               <h3>{concept[0]}</h3>
               {reference}
+              <WorkedExample day={day} />
               {walkthrough}
               <details>
                 <summary className="link">Compare your reasoning</summary>
@@ -194,10 +207,20 @@ export function Reader({
           {current === 2 && (
             <>
               <p>{l.task}.</p>
-              {lab ? (
+              <div className="grid gap-2 rounded-xl bg-accent/60 p-4 text-sm">
+                <h3>What to save</h3>
+                <p>{l.output}</p>
+                <p><strong>Check · </strong>{l.check}.</p>
+              </div>
+              <BuildTools day={day} />
+              {day === 59 && (
+                <div className="grid gap-2">
+                  <Link className="link" href={href(43)}>Revisit the Day 43 benchmark →</Link>
+                  {p.notes[43] && <p className="sub whitespace-pre-wrap break-words">{p.notes[43].text}</p>}
+                </div>
+              )}
+              {lab && (
                 <PythonLab day={day} level={p.level} />
-              ) : (
-                <p>Start with one small example. Save the input, what you expected and what happened so you can repeat the test.</p>
               )}
               {reference}
               {walkthrough}

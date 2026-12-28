@@ -1,4 +1,6 @@
-# AI/120 curriculum proposal
+# AI/120 curriculum
+
+See the [Phase 2 audit](docs/phase-2-audit.md) for the prerequisite decisions and verified exercises across all 16 topic groups. The [daily guides](data/course.ts) specify the reading section, prerequisite days, subtopics and practical output for each entry below. Keep the Day 43 search results in Build notes for the Day 59 project.
 
 The earlier sequence introduced evaluation before basic file handling and tests, delayed retrieval until Day 37 and omitted an API service. The revised sequence builds a ticket assistant, uses the same data for retrieval and automation, then asks learners to defend deployment choices. The first seven days are optional for developers who can pass the Day 7 checkpoint.
 

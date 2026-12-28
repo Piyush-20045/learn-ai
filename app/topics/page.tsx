@@ -8,8 +8,8 @@ export default function Topics() {
       <div>
         <h1>AI engineering topics</h1>
         <p className="sub mt-2">
-          Follow the days in order. Each topic opens its lesson. Use the extra
-          study ideas when you need more background.
+          Follow the days in order. Open Skills to review for prerequisites,
+          worked examples and optional extensions. Each group links to its project.
         </p>
       </div>
       <TopicList />

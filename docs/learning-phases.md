@@ -2,7 +2,7 @@
 
 **Starting point** — Topics lists the 120 days in order. Roadmap holds tasks, bookmarks and dates. The dashboard resumes a lesson. All days have a checkpoint and revision cards, 42 have guided labs, and six project checklists lead to a capstone.
 
-Phase 1 is complete. Phases 2 and 3 are planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
+Phases 1 and 2 are complete. Phase 3 is planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
 
 ## Phase 1 — Guide each study session
 
@@ -35,7 +35,11 @@ Phase 1 is complete. Phases 2 and 3 are planned. Implement one phase per request
 
 **Acceptance run** — Verify coverage across 120 days, check prerequisite ordering and open every new link. Follow one task per subject group from a clean setup. Run supplied examples and a failure case. A learner can identify the required output and how to check it without searching for instructions.
 
-**Request** — “Implement Phase 2 from docs/learning-phases.md. Audit the syllabus and verify the resources and exercises.”
+**Verified** — See the [16-group audit and acceptance record](phase-2-audit.md). All 120 routes returned their practical output. Checked the 116 distinct reading links, seven downloadable Python starters in separate environments, PDF extraction and the pgvector benchmark. The 25 course tests passed in Asia/Kolkata and America/Los_Angeles. Lint, TypeScript and the production build passed.
+
+**Browser checks** — Tested keyboard navigation, both themes and a narrow 320 px viewport across the groups. Verified search, sliders, downloads and the Day 43 note on Day 59. Repeated the Phase 1 resume, completion and backup checks. The saved format, project checks and recall slots are unchanged.
+
+**Handoff** — Local FastAPI rollback passed. Docker daemon access was denied, so the container build and rollout still need verification. Exercises and recorded examples are learning aids. Independent grading and evidence tracking belong to Phase 3.
 
 ## Phase 3 — Assess skills and prepare for interviews
 
