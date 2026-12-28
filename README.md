@@ -13,6 +13,8 @@ Use Node.js 24, pnpm 10 and Python 3.11+ for the lesson exercises and tests.
 
 ## Study path
 
+Open **Topics** in the sidebar for the ordered list of lessons. Search by subject or day, or jump to a month. Extra study ideas are optional background reading. The [learning experience plan](docs/learning-phases.md) tracks the three upcoming phases.
+
 1. Days 1–30 cover Python, baselines, tokens, prompting and two model-backed applications.
 2. Days 31–60 cover local inference, embeddings, pgvector and grounded document answers.
 3. Days 61–90 cover tools, state, MCP and an approval workflow.

@@ -1,0 +1,48 @@
+# AI/120 learning experience plan
+
+**Starting point** — Topics lists the 120 days in order. Roadmap holds tasks, bookmarks and dates. The dashboard resumes a lesson. All days have a checkpoint and revision cards, 42 have guided labs, and six project checklists lead to a capstone.
+
+Each phase below is planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
+
+## Phase 1 — Guide each study session
+
+**Student goal** — Open the site, know exactly what to do first and return to the right step after a break.
+
+1. Give the dashboard one primary action for the next session. Show the topic, its purpose, expected result, estimated time and any due revision. Respect the selected study path and daily time target.
+2. Present the lesson as a short sequence. Review prerequisites, learn from the reference, build, check a failure, explain the result and save a takeaway. Use existing materials and keep longer walkthroughs optional.
+3. Save the current step locally. Let learners split a longer task across sessions, revisit steps and finish explicitly. Schedule the two recall cards once.
+4. Use the same progress on Dashboard, Topics and Roadmap. Make it easy to return from a lesson to its place in the sequence.
+
+**Acceptance run** — A new learner starts Day 1. A learner who skips Python starts Day 8. Pause Day 10 after the tokenizer exercise, reload, resume and finish. Check a self-study day, a project day and the end of Day 120. Verify that restoring an older backup preserves notes, completion and revision history.
+
+**Request** — “Implement Phase 1 from docs/learning-phases.md. Verify the guided session on mobile and desktop.”
+
+## Phase 2 — Fill curriculum gaps and curate resources
+
+**Student goal** — Know what to study, where to learn it and what to produce before moving on.
+
+1. Audit each of the 16 topic groups against the six projects. For each extra study idea, identify whether it is a prerequisite, an optional extension or a gap that needs a short worked example.
+2. Cover prerequisite gaps where they first matter. Prioritize Python environments and Git, NumPy and pandas, probability and vector math, training and validation, neural networks, Hugging Face, retrieval, LangChain, LangGraph, MCP and deployment. Distinguish introductory exposure from skills learners must demonstrate.
+3. Give each day an explicit goal, prerequisite links, named subtopics, a primary source with a specific section to read, and one practical output. Add a short video or interactive alternative when it teaches the idea better. Verify links, runtime requirements and any costs.
+4. Connect tasks to earlier work. For example, extend the Day 42 exact search baseline on Day 43. Have the learner measure recall and latency, explain the tradeoff and keep the results for the RAG project.
+
+**Acceptance run** — Verify coverage across 120 days, check prerequisite ordering and open every new link. Follow one task per subject group from a clean setup. Run supplied examples and a failure case. A learner can identify the required output and how to check it without searching for instructions.
+
+**Request** — “Implement Phase 2 from docs/learning-phases.md. Audit the syllabus and verify the resources and exercises.”
+
+## Phase 3 — Assess skills and prepare for interviews
+
+**Student goal** — Demonstrate a skill independently, identify weak areas and explain engineering decisions in an interview.
+
+1. Extend the existing checkpoints with short graded questions on concepts, output prediction and debugging. Explain each answer and offer targeted retries. Keep spoken responses self-assessed with a rubric for clarity, evidence and tradeoffs.
+2. Add weekly practical assessments using a fresh input or seeded failure. Give each project a reproducible demo, a failure drill and a small rubric covering correctness, reliability and explanation.
+3. Show skill evidence by subject. Distinguish lesson completion, recall, quiz performance and practical work. Link weak areas to a specific exercise. Show “not assessed” when evidence is missing.
+4. Build mock interviews around the learner’s projects. Ask for a design decision, a measured result and a response to a changed constraint. Finish with a portfolio checklist and one priority for further practice.
+
+**Acceptance run** — Exercise correct, incorrect, skipped and retried answers. Verify that opening a lesson or repeating a quiz cannot by itself award practical proficiency. Check one timed interview, one project failure and one full revision cycle after a backup restore.
+
+**Request** — “Implement Phase 3 from docs/learning-phases.md. Verify grading, skill evidence and mock interviews.”
+
+## Checks for each phase
+
+Preserve day IDs, recall slot order and existing project evidence. Validate any new saved data and test migration using a prior backup. Run course tests, lint, TypeScript and the production build. Check keyboard access, narrow screens and both themes. Record what was verified and any remaining gaps before handing off.
