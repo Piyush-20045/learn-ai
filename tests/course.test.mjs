@@ -117,6 +117,12 @@ function checkLab(day, assertions) {
   });
 }
 
+test("Day 10 fits exactly 704 question tokens after dropping all history", () => {
+  checkLab(10, `
+assert remaining(1024, 120, 600 - 60, 200) - 130 == 34
+assert [remaining(1024, 120, 0, 200) - n for n in (703, 704, 705)] == [1, 0, -1]`);
+});
+
 test("history stays isolated and only complete turns fit the budget", () => {
   checkLab(22, `
 sessions["A"].append(("Correction", "Gate 4"))

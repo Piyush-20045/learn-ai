@@ -10,6 +10,8 @@ import {
   SquarePen,
 } from "lucide-react";
 import { lessons, months, href } from "@/data/course";
+import { nextLesson, sessionPlan, stepLabel, weeklyGoals } from "@/lib/study";
+import { SessionSteps } from "@/components/learning/session-steps";
 import { projects } from "@/data/projects";
 import { dateKey } from "@/lib/schedule";
 import { useProgress, update } from "@/components/learning/store";
@@ -19,12 +21,9 @@ import { useToday, weak } from "@/components/learning/revision";
 export default function Dashboard() {
   const { p } = useProgress(),
     day = useToday();
-  const available = lessons.filter(
-    (l) => !p.skipPython || l.day > 7,
-  );
-  const pending = available.filter((l) => !p.completed[l.day]);
-  const next = pending.find((l) => l.day === p.last) ?? pending[0];
-  const done = Object.keys(p.completed).length;
+  const next = nextLesson(lessons, p);
+  const resume = next && stepLabel(p, next.day);
+  const pythonComplete = lessons.slice(0, 7).every(l => p.completed[l.day]);
   const needsPractice = Object.values(p.reviews).filter(weak).length;
   const due = Object.entries(p.reviews).filter(([, r]) => r.due <= day);
   const index = p.projects.findIndex((v) => !v.done);
@@ -33,68 +32,59 @@ export default function Dashboard() {
     .sort((a, b) => b[1].at.localeCompare(a[1].at))
     .slice(0, 3);
   const seconds = p.sessions[day] || 0;
-  const percent = Math.round((done / 120) * 100);
+  const path = lessons.filter(l => !p.skipPython || l.day > 7);
+  const finished = path.filter(l => p.completed[l.day]).length;
   return (
     <div className="stack">
       <div className="row">
-        <h1>Your learning dashboard.</h1>
-        <span className="sub flex items-center gap-2">
+        <h1>Today’s study session</h1>
+        <Link className="link flex items-center gap-2" href="/settings">
           <Clock3 size={16} />
           {Math.floor(seconds / 60)} / {p.target} min today
-        </span>
+        </Link>
       </div>
-      <div className="panel grid items-center gap-6 lg:grid-cols-[1fr_2fr]">
-        <div className="flex items-center gap-4 lg:flex-col lg:border-r lg:pr-6">
-          <div
-            className="grid size-28 shrink-0 place-items-center rounded-full p-2"
-            style={{
-              background: `conic-gradient(var(--primary) ${percent}%,var(--border) 0)`,
-            }}
-          >
-            <div className="grid size-full place-items-center rounded-full bg-card text-3xl font-semibold">
-              {percent}%
-            </div>
-          </div>
-          <div>
-            <h2 className="label">Course progress</h2>
-            <p className="mt-1 font-medium">{done} of 120 lessons</p>
-          </div>
-        </div>
-        <div className="grid gap-3">
+      <section className="panel grid gap-6 lg:grid-cols-[1fr_17rem]">
+        <div className="grid content-center justify-items-start gap-4">
           {next ? (
-            <div className="grid justify-items-start gap-3">
-              <div className="flex items-center gap-2">
+            <>
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="pill">Day {next.day}</span>
-                <span className="sub">
-                  {next.minutes} min · {next.difficulty}
-                </span>
+                <span className="sub">{next.minutes} min total · {next.difficulty}</span>
               </div>
-              <h2 className="text-2xl">{next.title}</h2>
-              <p className="sub">
-                {next.task}.{" "}
-                {done === 0 &&
-                  "Start here, then mark the lesson complete to schedule your first review."}
-              </p>
+              <h2 className="text-2xl leading-tight sm:text-3xl">{next.title}</h2>
+              <p className="sub">Week {next.week} goal · {weeklyGoals[next.week - 1]}</p>
+              <p>{next.task}.</p>
+              <div>
+                <h3 className="label mb-1">Success check</h3>
+                <p>{next.check}.</p>
+              </div>
+              <p className="sub">{sessionPlan(next, p, day)}</p>
               <Link className="btn" href={href(next.day)}>
-                {p.last || done ? "Continue learning" : "Start learning"}{" "}
+                {resume ? "Resume · " + resume : "Start learning"}
                 <ArrowRight size={16} />
               </Link>
-            </div>
+            </>
           ) : (
-            <div>
+            <>
               <h2>You’ve finished your study path</h2>
-              <Link className="link" href="/review">Practice your recall →</Link>
-            </div>
+              <p>Revisit your weakest concepts or practice presenting your capstone.</p>
+              <Link className="btn" href="/review">Practice your recall →</Link>
+            </>
           )}
-          {Object.keys(p.completed).filter((n) => +n <= 7).length < 7 && (
+          {(due.length > 0 || needsPractice > 0) && (
+            <Link href="/review" className="link flex items-center gap-2">
+              <Layers size={16} />
+              Revision · {due.length} due today or overdue
+              {needsPractice > 0 && " · " + needsPractice + " need practice"}
+            </Link>
+          )}
+          {(!pythonComplete || p.skipPython) && (
             <button
-              className="link justify-self-start text-left"
-              onClick={() =>
-                update((d) => {
-                  d.skipPython = !d.skipPython;
-                  delete d.last;
-                })
-              }
+              className="link text-left"
+              onClick={() => update(d => {
+                d.skipPython = !d.skipPython;
+                delete d.last;
+              })}
             >
               {p.skipPython
                 ? "Include Python in my learning path"
@@ -102,19 +92,13 @@ export default function Dashboard() {
             </button>
           )}
         </div>
-      </div>
-      {(due.length > 0 || needsPractice > 0) && (
-        <Link href="/review" className="panel row">
-          <h2 className="flex items-center gap-2">
-            <Layers />
-            {due.length} {due.length === 1 ? "question" : "questions"} due
-          </h2>
-          <span className="link">
-            {needsPractice > 0 && needsPractice + " need practice · "}Open
-            revision →
-          </span>
-        </Link>
-      )}
+        {next && (
+          <div className="border-t pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+            <h3 className="label mb-2 px-3">Lesson plan</h3>
+            <SessionSteps lesson={next} progress={p} />
+          </div>
+        )}
+      </section>
       <FactCard today={day} />
       <section className="panel stack">
         <div className="row">
@@ -126,10 +110,13 @@ export default function Dashboard() {
             All 120 days →
           </Link>
         </div>
+        <div className="grid gap-2">
+          <p className="sub">{finished} of {path.length} lessons complete on your path</p>
+          <Meter n={finished} total={path.length} />
+        </div>
         {months.map((name, i) => {
-          const n = lessons.filter(
-            (l) => l.month === i + 1 && p.completed[l.day],
-          ).length;
+          const month = path.filter(l => l.month === i + 1);
+          const n = month.filter(l => p.completed[l.day]).length;
           return (
             <Link
               key={name}
@@ -138,8 +125,8 @@ export default function Dashboard() {
             >
               <span className="pill w-fit">Month {i + 1}</span>
               <span className="font-medium">{name}</span>
-              <Meter n={n} total={30} />
-              <span className="sub">{n} / 30</span>
+              <Meter n={n} total={month.length} />
+              <span className="sub">{n} / {month.length}</span>
             </Link>
           );
         })}

@@ -19,6 +19,8 @@ The original starters ran, but running them alone left several questions unanswe
 
 All 120 days are available. Keep the syllabus compact. The guided labs on Days 1–42 are optional. Each day has a task, evidence to produce, a reference, two recall cards and a timed speaking round. Completion schedules revision independently of the self-assessment.
 
+The [Phase 1 session](learning-phases.md) uses the previous day's first question for recall, the current reference and walkthrough for Learn, and the task and optional lab for Build. Test uses the lab verification or the second self-study question. Explain uses the existing checkpoint. Build and Reflect share one note. Keep the two recall slots in their original order when refining material.
+
 ## AI facts and mini challenges
 
 The dashboard cycles through 40 facts from 20 papers. Each entry in data/discoveries.ts connects one paper to a day, a two-minute exercise and a self-check. Keep the findings scoped to the reported experiments. Verify the source and check the example arithmetic before adding a pair.

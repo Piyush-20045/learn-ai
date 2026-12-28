@@ -1,20 +1,21 @@
 "use client";
+import { nextLesson, stepLabel } from "@/lib/study";
 import { dateKey } from "@/lib/schedule";
 import { Milestone } from "@/components/learning/milestone";
 import { discoveries } from "@/data/discoveries";
 import { projects } from "@/data/projects";
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { lessons, months, href } from "@/data/course";
 import { useProgress } from "@/components/learning/store";
 import { Save } from "@/components/learning/shared";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 const challenges = new Map(discoveries.map(item => [item.day, item.topic]));
 
 export default function Roadmap() {
   return (
     <Suspense fallback={<h1>Roadmap</h1>}>
-      <Course />
+      <Course key={useRouter().bfcacheId} />
     </Suspense>
   );
 }
@@ -29,6 +30,11 @@ function Course() {
           : "All statuses",
     );
   const { p } = useProgress();
+  const next = nextLesson(lessons, p);
+  const requestedDay = Number(params.get("day"));
+  useEffect(() => {
+    if (requestedDay) document.getElementById(`day-${requestedDay}`)?.scrollIntoView();
+  }, [requestedDay]);
   const matches = lessons.filter(
     (l) =>
       [
@@ -54,7 +60,7 @@ function Course() {
         (filter === "Completed" && p.completed[l.day]) ||
         (filter === "Bookmarked" && p.saved.includes(l.day)) ||
         (filter === "To study" &&
-          !p.completed[l.day])),
+          !p.completed[l.day] && (!p.skipPython || l.day > 7))),
   );
   return (
     <div className="stack">
@@ -116,7 +122,8 @@ function Course() {
                   open={
                     !!search ||
                     filter !== "All statuses" ||
-                    group[0] === list[0]
+                    group[0] === list[0] ||
+                    group.some(l => l.day === (requestedDay || next?.day))
                   }
                 >
                   <summary className="font-semibold">
@@ -128,7 +135,7 @@ function Course() {
                     </span>
                   </summary>
                   {group.map((l) => (
-                    <div key={l.id}>
+                    <div key={l.id} id={`day-${l.day}`} className="scroll-mt-24 target:bg-accent">
                       <div className="mt-4 flex items-center gap-3 border-t pt-4">
                         <Link
                           className="min-w-0 flex-1 hover:text-primary"
@@ -146,6 +153,9 @@ function Course() {
                           </div>
                           <h3 className="my-1">{l.title}</h3>
                           <p className="sub">{l.task}</p>
+                          {p.study[l.day] && !p.completed[l.day] && (
+                            <p className="mt-1 text-sm font-medium text-primary">{stepLabel(p, l.day)}</p>
+                          )}
                           {challenges.has(l.day) && (
                             <p className="mt-1 text-sm text-primary">Mini challenge · {challenges.get(l.day)}</p>
                           )}

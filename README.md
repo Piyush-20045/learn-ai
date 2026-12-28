@@ -13,7 +13,11 @@ Use Node.js 24, pnpm 10 and Python 3.11+ for the lesson exercises and tests.
 
 ## Study path
 
-Open **Topics** in the sidebar for the ordered list of lessons. Search by subject or day, or jump to a month. Extra study ideas are optional background reading. The [learning experience plan](docs/learning-phases.md) tracks the three upcoming phases.
+Start on **Dashboard**. Set your daily minutes in Settings and follow the suggested stopping point. Select **Start learning** or **Resume** to open your current step.
+
+Each day follows **Prepare → Learn → Build → Test → Explain → Reflect**. Use **Next** to check off a step or select a step to revisit it. When a build spans sessions, save your code locally and write your next action in Build notes. Choose **Pause session** to return to the dashboard. Reflect opens the same note. Only **Complete lesson** schedules revision.
+
+Open **Topics** in the sidebar for the ordered list of lessons. Search by subject or day, or jump to a month. Extra study ideas are optional background reading. The [learning experience plan](docs/learning-phases.md) tracks the three phases.
 
 1. Days 1–30 cover Python, baselines, tokens, prompting and two model-backed applications.
 2. Days 31–60 cover local inference, embeddings, pgvector and grounded document answers.
@@ -22,7 +26,7 @@ Open **Topics** in the sidebar for the ordered list of lessons. Search by subjec
 
 The dashboard rotates through 40 sourced AI facts by local date. Use the Mini challenges filter in Roadmap to find all 20 optional exercises.
 
-All 120 days support completion, notes, timed speaking practice and two scheduled recall cards. Days 1–42 include optional guided labs. Days 43–120 use compact build tasks and linked references. Checkpoints are self-assessed. Round scores reset on leaving the page. Use synthetic data.
+All 120 days support completion, notes, timed speaking practice and two scheduled recall cards. Days 1–42 include optional guided labs. Days 43–120 use compact build tasks and linked references. Checkpoints are self-assessed. The lesson step persists locally. Individual checkpoint rounds and timers are temporary. Use synthetic data.
 
 The optional start date annotates the roadmap. No lesson is date locked. Weekly labs include teach-back questions. Complete a lesson to schedule both recall cards for the next local calendar day. Good follows days 1, 3, 7, 14, 30 and 60 then every 30 days. Easy advances two stages. Hard steps back one and Again resets. Both repeat tomorrow. Mastery begins at stage four.
 
@@ -31,6 +35,7 @@ The optional start date annotates the roadmap. No lesson is date locked. Weekly 
 - App Router pages use the shared layout in components/layout. The lesson route renders trusted MDX through a Server Component and passes it to an interactive reader.
 - data/course.ts contains the ordered syllabus and reference links. data/labs.ts contains runnable examples, exercises and questions. data/projects.ts defines the six milestones.
 - lib/progress.ts validates storage and backups. components/learning/store.ts reads the browser snapshot after hydration. Session time counts visible lesson time and pauses after five inactive minutes. Data stays in this browser profile. Export from Settings before switching devices. Notes may contain private text, so protect the exported JSON.
+- lib/study.ts selects the next lesson, divides the time estimate across steps and handles completion. tests/study.test.mjs covers session planning, revision scheduling and older backups.
 - Review uses the two stable questions per day from data/labs.ts or data/practice.ts. Preserve day IDs and question order when revising tasks.
 - tests/course.test.mjs verifies ordering, weekly alignment, review dates and the outputs of the forty-two examples. Run under multiple TZ values to check date boundaries.
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ratings } from "./schedule";
+import { steps } from "./study";
 import { projects } from "../data/projects";
 const day = z.int().min(1).max(120);
 const dayKey = z.string().regex(/^(?:[1-9]|[1-9]\d|1[01]\d|120)$/);
@@ -52,6 +53,7 @@ const legacySchema = z
       Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
   );
 
+const studyStep = z.int().min(0).max(steps.length - 1);
 const current = z
   .strictObject({
     ...legacySchema.shape,
@@ -59,6 +61,10 @@ const current = z
     skipPython: z.boolean(),
     originalFirstDay: z.boolean(),
     completed: z.record(dayKey, stamp),
+    study: z.record(dayKey, z.strictObject({
+      current: studyStep,
+      done: z.array(studyStep).refine(unique),
+    })).default({}),
     last: day.optional(),
     reviews: z.record(
       z.string().regex(/^(?:[1-9]|[1-9][0-9]|1[01][0-9]|120)-[01]$/),
@@ -137,6 +143,7 @@ export function initial(): Progress {
     skipPython: false,
     originalFirstDay: false,
     completed: {},
+    study: {},
     saved: [],
     notes: {},
     reviews: {},

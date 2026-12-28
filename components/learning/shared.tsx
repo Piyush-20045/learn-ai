@@ -29,6 +29,12 @@ export function Note({ day }: { day: number }) {
     note = p.notes[day];
   const [draft, set] = useState<string | null>(null);
   const text = draft ?? note?.text ?? "";
+  function save() {
+    if (!text.trim() || text === note?.text) return;
+    if (update(d => {
+      d.notes[day] = { text, at: new Date().toISOString() };
+    })) set(null);
+  }
   return (
     <div className="stack">
       <textarea
@@ -37,40 +43,31 @@ export function Note({ day }: { day: number }) {
         placeholder="Explain the idea in your own words…"
         value={text}
         onChange={(e) => set(e.target.value)}
+        onBlur={save}
       />
       <div className="row">
         <button
-          className="btn"
+          className="secondary"
           disabled={!text.trim() || text === note?.text}
-          onClick={() => {
-            if (
-              update((d) => {
-                d.notes[day] = { text, at: new Date().toISOString() };
-              })
-            )
-              set(null);
-          }}
+          onClick={save}
         >
           {note && text === note.text ? "Saved" : "Save note"}
         </button>
-        {note && (
-          <>
-            <span className="sub">{new Date(note.at).toLocaleString()}</span>
-            <button
-              className="link"
-              onClick={() => {
-                if (confirm("Delete this note?")) {
-                  update((d) => {
-                    delete d.notes[day];
-                  });
-                  set(null);
-                }
-              }}
-            >
-              Delete
-            </button>
-          </>
-        )}
+        <button
+          className="link disabled:opacity-50"
+          disabled={!note}
+          title={note && "Saved " + new Date(note.at).toLocaleString()}
+          onClick={() => {
+            if (confirm("Delete this note?")) {
+              update((d) => {
+                delete d.notes[day];
+              });
+              set(null);
+            }
+          }}
+        >
+          Delete
+        </button>
       </div>
     </div>
   );

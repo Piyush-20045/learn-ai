@@ -2,7 +2,7 @@
 
 **Starting point** — Topics lists the 120 days in order. Roadmap holds tasks, bookmarks and dates. The dashboard resumes a lesson. All days have a checkpoint and revision cards, 42 have guided labs, and six project checklists lead to a capstone.
 
-Each phase below is planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
+Phase 1 is complete. Phases 2 and 3 are planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
 
 ## Phase 1 — Guide each study session
 
@@ -15,7 +15,14 @@ Each phase below is planned. Implement one phase per request. Start the next onl
 
 **Acceptance run** — A new learner starts Day 1. A learner who skips Python starts Day 8. Pause Day 10 after the tokenizer exercise, reload, resume and finish. Check a self-study day, a project day and the end of Day 120. Verify that restoring an older backup preserves notes, completion and revision history.
 
-**Request** — “Implement Phase 1 from docs/learning-phases.md. Verify the guided session on mobile and desktop.”
+**Verified in the production build**
+
+- Chrome at 1340 × 900 and 320 × 800, light and dark themes, keyboard step navigation and focus mode. Started Day 1, skipped to Day 8 and paused Day 10 during Build and after the exercise. Reloaded, returned through Topics and Roadmap, used the speaking timer, saved a takeaway and completed once.
+- Checked a saved Day 20 project requirement, Day 43 self-study, the Day 120 portfolio link and a completed path. Verified a 15-minute target and due revision on the dashboard.
+- Imported version 1 and earlier version 2 backups, including notes, completions, project evidence and revision history. An invalid step left existing data unchanged.
+- All 22 tests passed under Asia/Kolkata and America/Los_Angeles, including all 42 Python examples. Lint, TypeScript and the production build passed.
+
+**Handoff** — Progress saves the current step and steps advanced with Next. Estimates use the full duration of the current step. A learner can leave a Build note when stopping midway. Code files stay with the learner, and individual checkpoint rounds are temporary. Mobile checks used a narrow Chrome viewport. Resource curation and independent skill assessment remain in Phases 2 and 3.
 
 ## Phase 2 — Fill curriculum gaps and curate resources
 

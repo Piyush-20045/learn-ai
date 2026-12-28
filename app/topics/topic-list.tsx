@@ -2,9 +2,11 @@
 
 import { ArrowRight, ArrowUp, Check, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useProgress } from "@/components/learning/store";
 import { href, lessons, months } from "@/data/course";
+import { nextLesson, stepLabel } from "@/lib/study";
 import { discoveries } from "@/data/discoveries";
 
 // Each group starts at a stable day ID. Lesson titles and order come from the syllabus.
@@ -37,13 +39,16 @@ const sections = groups.map((group, index) => {
 });
 
 export function TopicList() {
+  // A lesson link must reach its day even if an earlier search hid that row.
+  return <TopicSearch key={useRouter().bfcacheId} />;
+}
+
+function TopicSearch() {
   const { p } = useProgress();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const dayNumber = query.match(/^(?:day\s*)?(\d+)$/)?.[1];
-  const next = lessons.find(
-    l => !p.completed[l.day] && (!p.skipPython || l.day > 7),
-  );
+  const next = nextLesson(lessons, p);
   const matches = sections
     .map(group => ({
       ...group,
@@ -72,7 +77,7 @@ export function TopicList() {
         </label>
         {next && (
           <Link className="btn" href={href(next.day)}>
-            {Object.keys(p.completed).length ? "Next in order ·" : "Start with"} Day {next.day}
+            {p.study[next.day] ? "Resume" : Object.keys(p.completed).length ? "Next in order ·" : "Start with"} Day {next.day}
             <ArrowRight size={16} />
           </Link>
         )}
@@ -116,12 +121,15 @@ export function TopicList() {
                   </div>
                   <ol className="divide-y">
                     {group.lessons.map(l => (
-                      <li key={l.day}>
+                      <li key={l.day} id={`topic-${l.day}`} className="scroll-mt-24 target:bg-accent">
                         <Link href={href(l.day)} prefetch={false}
                           className="flex items-center gap-3 py-3 text-sm font-medium hover:text-primary">
                           <span className="w-14 shrink-0 text-xs text-muted-foreground tabular-nums">Day {l.day}</span>
                           <span className="flex-1">
                             {l.title}
+                            {p.study[l.day] && !p.completed[l.day] && (
+                              <span className="mt-1 block text-xs text-primary">{stepLabel(p, l.day)}</span>
+                            )}
                             {challenges.has(l.day) && (
                               <span className="mt-1 block text-xs font-normal text-primary">
                                 Optional · {challenges.get(l.day)}
