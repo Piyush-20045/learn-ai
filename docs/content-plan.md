@@ -19,9 +19,15 @@ The original starters ran, but running them alone left several questions unanswe
 
 All 120 days are available. Keep the syllabus compact. The guided labs on Days 1–42 are optional. Each day has a task, evidence to produce, a reference, two recall cards and a timed speaking round. Completion schedules revision independently of the self-assessment.
 
-The [guided session](learning-phases.md) uses the last listed applicable prerequisite for recall, the named reading and worked example for Learn, and the practical output and optional starter for Build. Test uses the lab verification or the second self-study question. Explain uses the existing checkpoint. Build and Reflect share one note. Keep the two recall slots in their original order when refining material.
+The [guided session](learning-phases.md) uses the last listed applicable prerequisite for recall, the named reading and worked example for Learn, and the practical output and optional starter for Build. Test uses the lab verification or the second self-study question. Explain includes a graded quiz and a self-assessed checkpoint. Build and Reflect share one note. Keep the two recall slots in their original order when refining material.
 
 Phase 2 links each topic group to a project and marks prerequisites, worked examples and optional extensions. The [audit](phase-2-audit.md) lists the checks and limitations. Preserve the Day 42 exact baseline, the separate Day 43 benchmark and the Day 59 link back to the learner’s result. Keep downloaded starters independent of paid inference.
+
+## Assessment handoff
+
+The daily quiz uses the current question plus earlier questions covering the other two skills. Keep IDs and the stored choice order stable in data/quiz.ts. The first stored choice is correct and the UI rotates the display order. Days 1 and 8 have extra starter questions to keep each entry point self-contained.
+
+Use data/drills.ts for weekly inputs, project demos and interviews. Keep numerical checks reproducible and specify the unit. Every practical needs an observation and a self-assessment. Only an explicit practical submission can change the practical result. Keep project acceptance, interview scores and recall ratings independent.
 
 ## AI facts and mini challenges
 
@@ -29,7 +35,7 @@ The dashboard cycles through 40 facts from 20 papers. Each entry in data/discove
 
 ## Next review
 
-Verify the Day 109 container exercise on a Docker host. When requested, follow Phase 3 in the learning plan. Keep automatic weekly lesson writing paused.
+Verify the Day 109 container exercise on a Docker host. Review any quiz distractors that learners find ambiguous and compare rubric judgments with a peer's review of actual demos. Keep automatic weekly lesson writing paused.
 
 ## Later weeks
 

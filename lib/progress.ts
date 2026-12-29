@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { quiz } from "../data/quiz";
+import { demos, labs, portfolio } from "../data/drills";
 import { ratings } from "./schedule";
 import { steps } from "./study";
 import { projects } from "../data/projects";
@@ -53,12 +55,43 @@ const legacySchema = z
       Object.keys(p.reviews).every((k) => !!p.completed[k.split("-")[0]]),
   );
 
+const rubric = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
+const choice = z.int().min(0).max(2).nullable();
+const projectKey = dayKey.refine(key => Object.hasOwn(demos, key));
+const evidence = z.strictObject({
+  at: stamp,
+  observation: z.string().trim().min(1).max(1200),
+  checks: rubric,
+});
+const practiceSchema = z.strictObject({
+  quiz: z.record(z.string().refine(key => Object.hasOwn(quiz, key)), z.strictObject({
+    first: choice,
+    latest: choice,
+    attempts: z.int().positive(),
+    at: stamp,
+  }).refine(item => item.attempts > 1 || item.first === item.latest)),
+  labs: z.record(dayKey.refine(key => Object.hasOwn(labs, key)), evidence.extend({
+    answer: z.int().nonnegative(),
+  })),
+  projects: z.record(projectKey, evidence),
+  interviews: z.record(projectKey, z.strictObject({
+    rounds: z.array(rubric).min(1).max(3),
+    at: stamp,
+  })),
+  portfolio: z.record(projectKey, z.array(z.boolean()).length(portfolio.length)),
+});
+
+function emptyPractice(): z.infer<typeof practiceSchema> {
+  return { quiz: {}, labs: {}, projects: {}, interviews: {}, portfolio: {} };
+}
+
 const studyStep = z.int().min(0).max(steps.length - 1);
 const current = z
   .strictObject({
     ...legacySchema.shape,
     version: z.literal(2),
     skipPython: z.boolean(),
+    practice: practiceSchema.default(emptyPractice),
     originalFirstDay: z.boolean(),
     completed: z.record(dayKey, stamp),
     study: z.record(dayKey, z.strictObject({
@@ -144,6 +177,7 @@ export function initial(): Progress {
     originalFirstDay: false,
     completed: {},
     study: {},
+    practice: emptyPractice(),
     saved: [],
     notes: {},
     reviews: {},

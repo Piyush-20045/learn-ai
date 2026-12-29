@@ -8,6 +8,9 @@ import { finishLesson, selectStep, steps, stepMinutes } from "@/lib/study";
 import { SessionSteps } from "./session-steps";
 import { Milestone } from "./milestone";
 import { BuildTools, Setup, WorkedExample } from "./fieldwork";
+import { dailyQuiz } from "@/data/quiz";
+import { labs as drills } from "@/data/drills";
+import { Quiz } from "./quiz";
 import { Checkpoint } from "./checkpoint";
 import { questionsFor } from "@/data/questions";
 import { discoveries } from "@/data/discoveries";
@@ -245,7 +248,19 @@ export function Reader({
               {day === 10 && (
                 <p>With a 1,024-token window, 120 tokens of instructions and 200 reserved for the reply, try questions of 703, 704 and 705 tokens without history. Assume formatting is included.</p>
               )}
-              {project && <p><strong>Acceptance test · </strong>{project.test}</p>}
+              {drills[day] && (
+                <Link className="secondary justify-self-start" href={`/practice?lab=${day}`}>
+                  Practical · {drills[day].title} →
+                </Link>
+              )}
+              {project && (
+                <>
+                  <p><strong>Acceptance test · </strong>{project.test}</p>
+                  <Link className="link" href={`/practice?project=${day}`}>
+                    Run the demo and failure drill →
+                  </Link>
+                </>
+              )}
               {!lab && <h3>{scenario[0]}</h3>}
               <details>
                 <summary className="link">Check your result</summary>
@@ -257,6 +272,7 @@ export function Reader({
           {current === 4 && (
             <>
               {l.review && <p><strong>Weekly mock interview · </strong>{l.review}</p>}
+              <Quiz ids={dailyQuiz(day)} />
               <Checkpoint lesson={l} />
             </>
           )}

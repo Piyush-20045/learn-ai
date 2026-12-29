@@ -52,6 +52,10 @@ export function Milestone({ day }: { day: number }) {
         <h3>Acceptance test</h3>
         <p className="sub">{project.test}</p>
       </div>
+      <div className="flex flex-wrap gap-2">
+        <Link className="secondary" href={`/practice?project=${day}`}>Demo & failure drill →</Link>
+        <Link className="secondary" href={`/practice?interview=${day}`}>Mock interview →</Link>
+      </div>
       <label className="grid gap-2">
         GitHub repository (optional)
         <input

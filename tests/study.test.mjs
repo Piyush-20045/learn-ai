@@ -87,17 +87,19 @@ test("only explicit completion schedules cards, and repeating it preserves histo
 test("pre-session backups keep notes, project evidence, completion and review history", () => {
   const old = initial();
   delete old.study;
+  delete old.practice;
   finishLesson(old, 6, at, tomorrow);
   old.notes[6] = { at, text: "Budget for the reply first." };
   old.projects[0].checks[0] = true;
   old.reviews["6-0"].history.push({ at, rating: "Hard" });
   const restore = progress => backupSchema.parse({ theme: "dark", progress }).progress;
-  assert.deepEqual(restore(old), { ...old, study: {} });
+  assert.deepEqual(restore(old), { ...old, study: {}, practice: initial().practice });
   old.version = 1;
   delete old.originalFirstDay;
   delete old.skipPython;
   const migrated = restore(old);
   assert.deepEqual(migrated.study, {});
+  assert.deepEqual(migrated.practice, initial().practice);
   assert.equal(migrated.completed[10], at);
   assert.deepEqual(migrated.notes[10], old.notes[6]);
   assert.deepEqual(migrated.reviews["10-0"], old.reviews["6-0"]);

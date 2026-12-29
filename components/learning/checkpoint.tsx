@@ -5,7 +5,11 @@ import type { Lesson } from "@/data/course";
 import { interviews } from "@/data/interviews";
 import { questionsFor } from "@/data/questions";
 
-function SpeakingTimer() {
+import { speaking as criteria } from "@/data/drills";
+import type { Rubric } from "@/lib/practice";
+import { SelfCheck } from "./rubric";
+
+export function SpeakingTimer() {
   const [end, setEnd] = useState<number>();
   const [seconds, setSeconds] = useState(120);
   useEffect(() => {
@@ -47,12 +51,14 @@ export function Checkpoint({ lesson }: { lesson: Lesson }) {
   const names = ["Recall", interview ? "Apply it" : "Troubleshoot", "Explain aloud"];
   const [order, setOrder] = useState([0, 1, 2]);
   const [missed, setMissed] = useState<number[]>([]);
+  const [checks, setChecks] = useState<Rubric>([false, false, false]);
   const [shown, setShown] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const current = order[0];
   const speaking = current === 2;
 
   function advance(next: number[], retry: number[]) {
+    setChecks([false, false, false]);
     setShown(false);
     setMissed(retry);
     setOrder(next);
@@ -92,7 +98,7 @@ export function Checkpoint({ lesson }: { lesson: Lesson }) {
               <div role="status" className="grid gap-2 rounded-xl bg-accent p-4">
                 <p>{rounds[current][1]}</p>
                 {speaking && (
-                  <p>Could a teammate repeat your decision, the evidence and one limitation?</p>
+                  <SelfCheck labels={criteria} checks={checks} onChange={setChecks} />
                 )}
                 {speaking && interview && <p>{interview[2]}</p>}
               </div>

@@ -2,7 +2,7 @@
 
 **Starting point** — Topics lists the 120 days in order. Roadmap holds tasks, bookmarks and dates. The dashboard resumes a lesson. All days have a checkpoint and revision cards, 42 have guided labs, and six project checklists lead to a capstone.
 
-Phases 1 and 2 are complete. Phase 3 is planned. Implement one phase per request. Start the next only when requested. Keep the working course available throughout.
+All three phases are implemented. The checks and remaining limitations below are the handoff for future work.
 
 ## Phase 1 — Guide each study session
 
@@ -52,7 +52,16 @@ Phases 1 and 2 are complete. Phase 3 is planned. Implement one phase per request
 
 **Acceptance run** — Exercise correct, incorrect, skipped and retried answers. Verify that opening a lesson or repeating a quiz cannot by itself award practical proficiency. Check one timed interview, one project failure and one full revision cycle after a backup restore.
 
-**Request** — “Implement Phase 3 from docs/learning-phases.md. Verify grading, skill evidence and mock interviews.”
+**Implementation** — Practice in the sidebar shows separate evidence across the 16 subjects. Each Explain step includes a three-question quiz drawn from 124 graded questions. Questions keep their first and latest result, attempt count and last attempt time. An unanswered skip remains available for a targeted retry. Each weekly lab includes a numerical check, an observation and three self-assessed criteria. Day 39 adds an extra lab for local models. All six projects have their own failure drills, interview rounds and portfolio checks.
+
+**Verified** — All 32 tests passed in Asia/Kolkata and America/Los_Angeles, including the 42 executable core examples and Day 20's malformed T9 replay. Lint, TypeScript and the production build passed. Chrome checks covered keyboard interaction, light and dark themes, desktop and a 320 px viewport.
+
+- Exercised correct, incorrect, skipped and retried quiz answers. Verified that opening a lesson, completing it and replaying a quiz do not establish practical evidence.
+- Submitted a failed numerical check, corrected it, saved an incomplete project rubric and retried the project successfully. Project completion remained independent.
+- Advanced the browser clock through a two-minute interview round, resumed after a reload and checked the final practice priority and portfolio items.
+- Exported, cleared and restored progress. Advanced both recall cards through days 1, 3, 7, 14, 30 and 60 with Good ratings. Verified saved practice data stayed unchanged. Checked older backups and rejection of malformed evidence.
+
+**Limits** — Multiple-choice and numerical answers are machine-checked. The app does not execute learner code, verify the text of an observation or record speech. Practical claims and interview criteria are self-assessed. A retry replaces the last saved practical record. Active timers and unsaved work are temporary. The Phase 2 Docker verification gap remains open.
 
 ## Checks for each phase
 

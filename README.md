@@ -28,7 +28,19 @@ Open **Topics** in the sidebar for the ordered list of lessons. Search by subjec
 
 The dashboard rotates through 40 sourced AI facts by local date. Use the Mini challenges filter in Roadmap to find all 20 optional exercises.
 
-All 120 days support completion, notes, timed speaking practice and two scheduled recall cards. Days 1–42 include optional guided labs. Days 43–120 use compact build tasks and linked references. Checkpoints are self-assessed. The lesson step persists locally. Individual checkpoint rounds and timers are temporary. Use synthetic data.
+All 120 days support completion, notes, timed speaking practice and two scheduled recall cards. Days 1–42 include optional guided labs. Days 43–120 use compact build tasks and linked references. Use synthetic data.
+
+## Practice
+
+In **Explain**, answer one question each on concepts, output prediction and debugging. The quiz mixes today's lesson with recent material. Check the explanation after each answer, then retry only the missed or skipped questions. The separate spoken checkpoint uses a self-assessment for clarity, evidence and tradeoffs.
+
+Open **Practice** in the sidebar to see your next exercise and evidence across 16 subjects.
+
+- **Skills** separates lesson completion, latest recall ratings, quiz results and practical demonstrations. Quiz scores count each question once under its source day. Skips stay visible for retry. First-try results survive later attempts.
+- **Practical labs** includes 17 weekly challenges, an extra local-model exercise on Day 39 and six project drills. Record what happened and tick the criteria you demonstrated. Numerical answers are checked automatically. Observations and project rubric items are self-reported. These records are separate from the Projects checklist.
+- **Mock interviews** gives each project three two-minute prompts. Speak aloud, self-assess each round and finish with a portfolio checklist and one next priority. The browser does not record audio.
+
+Settings exports the saved practice records with progress. Active quiz queues, speaking timers and unsaved drafts are temporary. Older backups start with empty practice records.
 
 The optional start date annotates the roadmap. No lesson is date locked. Weekly labs include teach-back questions. Complete a lesson to schedule both recall cards for the next local calendar day. Good follows days 1, 3, 7, 14, 30 and 60 then every 30 days. Easy advances two stages. Hard steps back one and Again resets. Both repeat tomorrow. Mastery begins at stage four.
 
@@ -38,6 +50,7 @@ The optional start date annotates the roadmap. No lesson is date locked. Weekly 
 - data/course.ts contains the ordered syllabus and daily guides. data/topics.ts maps skills to projects. data/fieldwork.ts connects worked examples and downloads to their lessons. data/labs.ts contains the core examples, exercises and questions. data/projects.ts defines the six milestones.
 - lib/progress.ts validates storage and backups. components/learning/store.ts reads the browser snapshot after hydration. Session time counts visible lesson time and pauses after five inactive minutes. Data stays in this browser profile. Export from Settings before switching devices. Notes may contain private text, so protect the exported JSON.
 - lib/study.ts selects the next lesson, divides the time estimate across steps and handles completion. tests/study.test.mjs covers session planning, revision scheduling and older backups.
+- data/quiz.ts and data/drills.ts hold graded questions, practical scenarios and interviews. lib/practice.ts summarizes evidence and chooses interview priorities. tests/practice.test.mjs covers grading, data validation and a restored revision cycle.
 - Review uses the two stable questions per day from data/labs.ts or data/practice.ts. Preserve day IDs and question order when revising tasks.
 - tests/course.test.mjs verifies ordering, weekly alignment, review dates and the outputs of the forty-two examples. Run under multiple TZ values to check date boundaries.
 
